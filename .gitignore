@@ -1,0 +1,23 @@
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+*.sublime-*
+
+# --- Node (if a build step is ever added) ---
+node_modules/
+package-lock.json
+yarn.lock
+bun.lockb
+
+# --- logs & temp / dev artifacts ---
+*.log
+_test.cjs
+_shot.cjs
+preview.png
+.cache/
+tmp/

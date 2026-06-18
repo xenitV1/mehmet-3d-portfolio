@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mehmet'in Köyü · 3D Portfolyo</title>
+  <meta name="description" content="Mehmet Apaydın — Digital Product Developer & AI Integration Specialist. Explore a medieval voxel village where every building and NPC tells his story." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.184.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- The WebGL canvas is appended here by main.js -->
+
+  <!-- ===================== INTRO / PAUSE OVERLAY ===================== -->
+  <div id="intro" class="overlay show">
+    <div class="card intro-card">
+      <button id="langToggle" class="lang-btn" title="Change language / Dil değiştir">EN</button>
+      <div class="crest">🏰</div>
+      <h1 data-i18n="brand">Mehmet'in Köyü</h1>
+      <p class="tagline" data-i18n="tagline"></p>
+      <p class="byline" data-i18n-html="byline"></p>
+      <div class="controls-grid">
+        <div><kbd>W A S D</kbd><span data-i18n="cWalk"></span></div>
+        <div><kbd>Mouse</kbd><span data-i18n="cLook"></span></div>
+        <div><kbd>Shift</kbd><span data-i18n="cRun"></span></div>
+        <div><kbd>E</kbd><span data-i18n="cTalk"></span></div>
+        <div><kbd>Esc</kbd><span data-i18n="cPause"></span></div>
+      </div>
+      <button id="enterBtn" class="btn" data-i18n="enterBtn"></button>
+      <p class="hint" data-i18n-html="hint"></p>
+    </div>
+  </div>
+
+  <!-- ===================== HUD ===================== -->
+  <div id="hud">
+    <div id="location" class="hud-box">Mehmet'in Köyü</div>
+    <canvas id="minimap" width="160" height="160"></canvas>
+    <button id="langToggleHud" class="lang-btn hud-lang" title="Change language / Dil değiştir">EN</button>
+    <div id="crosshair"></div>
+    <div id="prompt" class="hud-box"></div>
+    <div id="controls-hint" class="hud-box small" data-i18n-html="hudHint"></div>
+    <div id="tip" class="hud-box small"></div>
+  </div>
+
+  <!-- ===================== WEBGL ERROR (fallback) ===================== -->
+  <div id="fatal" class="overlay">
+    <div class="card intro-card">
+      <div class="crest">⚠️</div>
+      <h1 data-i18n="fatalTitle"></h1>
+      <p class="tagline" data-i18n="fatalTag"></p>
+      <div class="fatal-fix">
+        <p><b data-i18n="fatalChromeH"></b></p>
+        <ul id="fatalChromeList"></ul>
+        <p><b data-i18n="fatalFfH"></b></p>
+        <p data-i18n-html="fatalFf"></p>
+      </div>
+      <p class="hint" data-i18n="fatalHint"></p>
+    </div>
+  </div>
+
+  <!-- ===================== INFO PANEL ===================== -->
+  <div id="panel" class="overlay">
+    <div class="card panel-card">
+      <button id="panel-close" title="Kapat" data-i18n-title="close">✕</button>
+      <div class="panel-head">
+        <div id="panel-icon"></div>
+        <div>
+          <h2 id="panel-title"></h2>
+          <p id="panel-sub"></p>
+        </div>
+      </div>
+      <div id="panel-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
