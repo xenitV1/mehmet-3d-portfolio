@@ -59,6 +59,10 @@ export const STR = {
     enterBtn: '⚔ Köye Gir',
     hint: 'Her binada ve her köylüde Mehmet\'in bir hikâyesi var. Yaklaş ve <kbd>E</kbd>\'ye bas.',
     cWalk: 'Yürü', cLook: 'Bak', cRun: 'Koş', cTalk: 'Konuş / İncele', cPause: 'Duraklat',
+    // Touch controls (mobile intro hint)
+    cMove: 'Sol joystick: yürü', cLookTouch: 'Sağ tarafı sürükle: bak',
+    cInteract: '✦ butonu: konuş / incele', cRunTouch: '» butonu: koş',
+    cPauseTouch: '🗺️ Rehber: duraklat',
     hudHint: '<kbd>WASD</kbd> yürü · <kbd>Mouse</kbd> bak · <kbd>E</kbd> konuş · <kbd>Shift</kbd> koş · <kbd>Esc</kbd> duraklat',
     plaza: "Mehmet'in Köyü · Meydan",
     talk: 'Konuş', inspect: 'İncele',
@@ -114,6 +118,10 @@ export const STR = {
     enterBtn: '⚔ Enter the Village',
     hint: 'Every building and every villager holds a piece of Mehmet\'s story. Walk up and press <kbd>E</kbd>.',
     cWalk: 'Walk', cLook: 'Look', cRun: 'Run', cTalk: 'Talk / Inspect', cPause: 'Pause',
+    // Touch controls (mobile intro hint)
+    cMove: 'Left joystick: walk', cLookTouch: 'Drag right side: look',
+    cInteract: '✦ button: talk / inspect', cRunTouch: '» button: run',
+    cPauseTouch: '🗺️ Guide: pause',
     hudHint: '<kbd>WASD</kbd> walk · <kbd>Mouse</kbd> look · <kbd>E</kbd> talk · <kbd>Shift</kbd> run · <kbd>Esc</kbd> pause',
     plaza: "Mehmet's Village · Plaza",
     talk: 'Talk', inspect: 'Inspect',

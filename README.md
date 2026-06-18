@@ -41,7 +41,7 @@ Tarayıcıda **"⚔ Köye Gir"** butonuna tıkla → mouse kilitlenir, gezmeye b
 | `E` | Bina incele / NPC ile konuş |
 | `Esc` | Duraklat (menüye dön) |
 
-> Pointer-lock tabanlı olduğu için masaüstü tarayıcı gerekir.
+> Masaüstünde WASD + mouse; **mobilde ekran üstünde dokunmatik joystick + sürükle-bak + butonlar** otomatik gelir.
 
 ### 🗺️ Köyde Ne Var?
 
@@ -128,7 +128,7 @@ Click **"⚔ Enter the Village"** → the mouse locks and you start exploring.
 | `E` | Inspect a building / talk to an NPC |
 | `Esc` | Pause (back to menu) |
 
-> Pointer-lock based, so a desktop browser is required.
+> On desktop: WASD + mouse. **On mobile an on-screen joystick + drag-to-look + buttons appear automatically.**
 
 ### 🗺️ What's in the Village?
 

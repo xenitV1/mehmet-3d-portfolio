@@ -1147,3 +1147,112 @@ table.rows tr:nth-child(even) td { background: rgba(46,29,12,.045); }
      collide; let the tip move up a touch and shrink. */
   #tip { max-width: 80vw; }
 }
+
+/* ============================================================
+   TOUCH / MOBILE CONTROLS
+   --------------------------------------------------------------
+   The on-screen joystick + look-drag + buttons live in #touch-ui,
+   built by engine/touch.js. Hidden on desktop (no body.touch class);
+   shown only during play (#touch-ui.active). The body.touch class is
+   added by main.js when isTouch is true.
+   ============================================================ */
+
+/* Suppress browser gestures on touch devices during play so drags don't
+   scroll/zoom the page. */
+body.touch { touch-action: none; overscroll-behavior: none; }
+
+/* On touch devices, swap the desktop control hint for the touch hint inside
+   the intro card. The desktop grid stays for non-touch. */
+.touch-hint { display: none; }
+body.touch .controls-grid:not(.touch-hint) { display: none; }
+body.touch .touch-hint { display: grid; }
+.t-ico { font-size: 1.1em; line-height: 1; margin-right: 0.2em; }
+
+/* The HUD "WASD walk · Mouse look" strip is meaningless on touch. */
+body.touch #controls-hint { display: none; }
+
+/* Touch control overlay — invisible until active. */
+#touch-ui { display: none; }
+body.touch #touch-ui.active { display: block; }
+
+/* Joystick base — appears dynamically at the touch origin (left half). */
+.joy-base {
+  position: fixed;
+  width: 130px; height: 130px;
+  margin: -65px 0 0 -65px;          /* center on the touch origin */
+  border-radius: 50%;
+  border: 2px solid rgba(200,152,58,.5);
+  background: radial-gradient(circle, rgba(34,22,9,.35), rgba(34,22,9,.15));
+  pointer-events: none;
+  z-index: 8;
+  box-shadow: 0 0 24px rgba(0,0,0,.4) inset;
+}
+.joy-base.hidden { display: none; }
+.joy-knob {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 58px; height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--gold-leaf), var(--gold) 70%);
+  border: 2px solid rgba(243,210,122,.9);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 4px 14px rgba(0,0,0,.5), 0 0 18px rgba(232,184,75,.45);
+  transition: none;
+}
+
+/* On-screen action buttons (bottom-right thumb arc). */
+.touch-btn {
+  position: fixed;
+  z-index: 9;
+  width: 78px; height: 78px;
+  border-radius: 50%;
+  border: 2px solid rgba(200,152,58,.6);
+  background: radial-gradient(circle at 35% 30%, rgba(60,40,16,.7), rgba(28,18,8,.85));
+  color: var(--gold-leaf);
+  font-family: var(--ff-inscript);
+  font-size: 30px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  backdrop-filter: blur(2px);
+  box-shadow: 0 4px 16px rgba(0,0,0,.45);
+  transition: opacity var(--dur-fast), box-shadow var(--dur-fast),
+              background var(--dur-fast);
+}
+.touch-interact { bottom: 40px; right: 28px; }
+.touch-run {
+  bottom: 132px; right: 52px;
+  width: 60px; height: 60px; font-size: 24px;
+}
+.touch-btn:disabled {
+  opacity: 0.28;
+  box-shadow: none;
+}
+.touch-btn.ready {
+  border-color: var(--gold-leaf);
+  box-shadow: 0 0 22px rgba(232,184,75,.6), 0 4px 16px rgba(0,0,0,.45);
+  animation: touchPulse 1.8s ease-in-out infinite;
+}
+.touch-run.active {
+  background: radial-gradient(circle at 35% 30%, rgba(200,152,58,.55), rgba(120,80,20,.7));
+  border-color: var(--gold-leaf);
+}
+@keyframes touchPulse {
+  0%, 100% { box-shadow: 0 0 18px rgba(232,184,75,.45), 0 4px 16px rgba(0,0,0,.45); }
+  50%      { box-shadow: 0 0 30px rgba(232,184,75,.8),  0 4px 16px rgba(0,0,0,.45); }
+}
+
+/* The interact/run buttons would clash with the bottom-right minimap HUD
+   cluster on phones — nudge the HUD cluster up on touch devices. */
+body.touch .hud-right { top: var(--space-3); }
+body.touch .hud-right-buttons { gap: var(--space-2); }
+
+/* Landscape phones are short — keep the buttons reachable but out of the
+   minimap's way. */
+@media (max-width: 900px) and (orientation: landscape) {
+  .touch-interact { bottom: 24px; right: 24px; width: 66px; height: 66px; }
+  .touch-run { bottom: 24px; right: 104px; width: 54px; height: 54px; font-size: 22px; }
+}

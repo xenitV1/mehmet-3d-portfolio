@@ -12,6 +12,7 @@ import { assembleVillage } from './props/buildings.js';
 import { createNPCs } from './props/npcs.js';
 import { createPlayer } from './engine/player.js';
 import { createInteraction } from './engine/interaction.js';
+import { createTouch } from './engine/touch.js';
 import * as ui from './engine/ui.js';
 import { create as createSky } from './effects/sky.js';
 import { create as createAtmosphere } from './effects/atmosphere.js';
@@ -35,6 +36,15 @@ function boot() {
     isSoftware = /swift|llvmpipe|software|microsoft basic/i.test(r || '');
   }
 
+  // Touch / mobile detection. A device is "touch" only when it has NO fine
+  // pointer (no mouse) — touch laptops report both fine + coarse, so they stay
+  // on the desktop pointer-lock path where it works. Phones/tablets have no
+  // fine pointer and so get the on-screen joystick/look controls instead.
+  const isTouch = !window.matchMedia('(any-pointer: fine)').matches
+    && (window.matchMedia('(any-pointer: coarse)').matches
+      || 'ontouchstart' in window || navigator.maxTouchPoints > 0);
+  if (isTouch) document.body.classList.add('touch');
+
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({
@@ -47,7 +57,7 @@ function boot() {
     document.getElementById('fatal')?.classList.add('show');
     return;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isSoftware ? 1 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isTouch ? 1.5 : (isSoftware ? 1 : 2)));
   if (isSoftware) console.info('[Köy] Yazılım WebGL algılandı — düşük kalite modu.');
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
@@ -61,13 +71,27 @@ function boot() {
 
   // --- Build the world -------------------------------------------------------
   reset();                       // clear any colliders/triggers from a hot reload
-  const world = createWorld(scene, { shadowMapSize: isSoftware ? 1024 : 2048 });
+  const world = createWorld(scene, { shadowMapSize: (isSoftware || isTouch) ? 1024 : 2048 });
   assembleVillage(scene);
   const npcs = createNPCs(scene);
 
   // --- Player + interaction --------------------------------------------------
   const player = createPlayer(camera, renderer.domElement);
   const interaction = createInteraction(camera, player.controls);
+
+  // --- Mobile touch controls (constructed only on touch devices) ------------
+  // On touch, PointerLockControls can't engage, so we run the player + look
+  // from an on-screen joystick + drag-to-look. The controller stays disabled
+  // until the visitor taps Enter (see startPlay below).
+  const touch = isTouch ? createTouch({ player, interaction }) : null;
+  if (isTouch) {
+    player.setTouchMode(true);
+    interaction.setTouchMode(true);
+  }
+
+  const startPlay = isTouch
+    ? () => { touch.enable(); ui.hideIntro(); ui.markStarted(); }
+    : () => player.controls.lock();
 
   // --- Enrichment effects (parallel-agent team: sky, atmosphere, wildlife) ---
   // On software WebGL (SwiftShader), skip the animated extras (animals, torches,
@@ -88,7 +112,10 @@ function boot() {
   if (world && world.beacon && world.beacon.update) effects.push(world.beacon.update);
 
   // --- UI wiring -------------------------------------------------------------
-  ui.init(() => player.controls.lock());
+  // startPlay is the single "enter the village" entry point for both desktop
+  // (locks pointer) and touch (enables the on-screen controls). ui.js calls it
+  // on Enter, on panel/guide close (resume), and on guide fast-travel.
+  ui.init(startPlay);
 
   // Fast-travel from the Guide: teleport the player near a building/NPC and
   // face it. Returns true if a known target was found.
@@ -165,6 +192,13 @@ function boot() {
     timer.update();                       // MUST precede getDelta/getElapsed (Timer vs Clock)
     const dt = Math.min(timer.getDelta(), 0.05);
     const t = timer.getElapsed();
+
+    // Touch: pause movement whenever an overlay (panel/guide) covers the
+    // canvas, and push this frame's joystick/look input into the player.
+    if (touch) {
+      touch.setPaused(ui.isOpen() || ui.isGuideOpen());
+      touch.update();
+    }
 
     player.update(dt);
     interaction.update();

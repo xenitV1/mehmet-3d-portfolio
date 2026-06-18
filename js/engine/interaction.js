@@ -17,6 +17,10 @@ const ray = new THREE.Raycaster();
 
 export function createInteraction(camera, controls) {
   let current = null; // currently focused { id, kind, title } | null
+  // Set by main.js on touch devices so the look-raycast runs even though
+  // pointer-lock never engages. Desktop leaves this false.
+  let touchMode = false;
+  function setTouchMode(on) { touchMode = !!on; }
 
   function findFocused() {
     ray.setFromCamera(CENTER, camera);
@@ -31,7 +35,10 @@ export function createInteraction(camera, controls) {
   }
 
   function update() {
-    if (!controls.isLocked) {
+    // Desktop: only raycast while pointer is locked. Touch: raycast whenever
+    // touch mode is active (the crosshair is screen-center in both cases).
+    const active = controls.isLocked || touchMode;
+    if (!active) {
       if (current) { current = null; uiFocus(null); }
       return;
     }
@@ -42,7 +49,22 @@ export function createInteraction(camera, controls) {
     }
   }
 
-  // E to interact (only when locked & focused)
+  function hasFocus() { return current != null; }
+
+  // Trigger the focused object's panel. On desktop this also releases the
+  // pointer lock (so the cursor can click links inside the panel); on touch
+  // there's no lock to release — movement is paused separately by main.js via
+  // the overlay-open check.
+  function interact() {
+    if (!current) return false;
+    if (!touchMode && !controls.isLocked) return false;
+    openPanel(current.id);
+    if (!touchMode) controls.unlock();
+    return true;
+  }
+
+  // E to interact (desktop keyboard path). Touch uses the on-screen button
+  // which calls interact() directly.
   window.addEventListener('keydown', (e) => {
     if (e.code !== 'KeyE') return;
     if (!controls.isLocked || !current) return;
@@ -50,5 +72,5 @@ export function createInteraction(camera, controls) {
     controls.unlock();
   });
 
-  return { update };
+  return { update, interact, hasFocus, setTouchMode };
 }
