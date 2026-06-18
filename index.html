@@ -141,5 +141,13 @@
   </div>
 
   <script type="module" src="js/main.js"></script>
+
+  <!-- Vercel Web Analytics (no npm/build needed). Requires enabling Web
+       Analytics in the Vercel dashboard → project → Analytics tab → Enable.
+       On enable, Vercel serves the /_vercel/insights/* route on next deploy. -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
