@@ -21,3 +21,4 @@ _shot.cjs
 preview.png
 .cache/
 tmp/
+.playwright-mcp/

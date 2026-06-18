@@ -9,11 +9,16 @@
 //  Every NPC entry drives its model (npcs.js), wander behavior and dialog.
 //  Every user-facing string is wrapped in L('Türkçe', 'English'); the render
 //  layer runs pick() on the whole object before display.
+//
+//  CONTENT POLICY: the village is a SOFTWARE portfolio. Every building and
+//  NPC speaks about products, code, AI tooling, open source — never about
+//  non-dev CV roles. Buildings are themed containers; their 3D models + layout
+//  stay fixed, only the panel text is software-focused.
 // =============================================================================
 
 import {
-  PROFILE, PROJECTS, OPENSOURCE, INDEV, EXPERIENCE, SKILLS,
-  EDUCATION, CERTIFICATES, REFERENCES, TECH, SKILL_KEY_EN, TECH_KEY_EN,
+  PROFILE, PROJECTS, OPENSOURCE, INDEV, SKILLS,
+  TECH, SKILL_KEY_EN, TECH_KEY_EN,
 } from './mehmet.js';
 import { L } from './i18n.js';
 
@@ -23,7 +28,7 @@ const LINKS = {
   email:    { label: L('E-posta', 'Email'), url: 'mailto:apaydinm1998@gmail.com' },
   phone:    { label: L('Telefon', 'Phone'), url: 'tel:+905456780136' },
   scroll:   { label: 'scroll.pics', url: 'https://scroll.pics' },
-  bitig:    { label: 'bitig.info', url: 'https://bitig.info' },
+  sticraft: { label: 'sticraft.com', url: 'https://sticraft.com' },
 };
 
 // Coordinates: [x, z], rotation around Y in degrees. Player starts at (0, 14)
@@ -31,24 +36,26 @@ const LINKS = {
 export const START = { pos: [0, 16], yaw: 0 };
 
 // -----------------------------------------------------------------------------
-//  BUILDINGS — each is one facet of Mehmet
+//  BUILDINGS — each is one facet of Mehmet as a software builder
 // -----------------------------------------------------------------------------
 export const BUILDINGS = [
   {
     id: 'keep', type: 'keep', rot: 0, pos: [0, -34],
     title: L("Usta Yapıcı'nın Konağı", "The Master Builder's Keep"),
-    subtitle: L("Usta Yapıcı'nın Konağı", "The Master Builder's Keep"),
+    subtitle: L("Usta Yapıcı'nın Konağı · Genel Bakış", "The Master Builder's Keep · Overview"),
     content: {
       icon: '🏰',
       intro: PROFILE.philosophy,
       sections: [
         { h: L('Ben Kimim?', 'Who Am I?'), type: 'text', data: L(
-          PROFILE.name + ' · ' + 'Dijital Ürün Geliştirici & AI Entegrasyon Uzmanı' + '. ' +
-          'Iki paralel kariyer: 3 yil kurumsal operasyon (Sodexo) + bagimsiz dijital ' +
-          'ürün gelistirme. 16+ proje gelistirdi, dördü canlida. Açik kaynak: 242+ yildiz, 135+ fork.',
+          PROFILE.name + ' · Dijital Ürün Geliştirici & AI Entegrasyon Uzmanı. ' +
+          'AI asistanlarını (Claude Code, Cursor, opencode) yöneterek fikirleri ' +
+          'sıfırdan canlı ürüne dönüştürürüm. Mimari kararı ben alırım, uygulamayı ' +
+          'AI gerçekleştirir. 16+ proje geliştirdim, 4\'ü canlıda; 242+ GitHub yıldızı, 135+ fork.',
           PROFILE.name + ' · Digital Product Developer & AI Integration Specialist. ' +
-          'Two parallel careers: 3 years of corporate operations (Sodexo) + independent ' +
-          'digital product development. Built 16+ projects, four of them live. Open source: 242+ stars, 135+ forks.'
+          'I turn ideas into live products from scratch by directing AI assistants ' +
+          '(Claude Code, Cursor, opencode). I make the architecture decisions; the AI ' +
+          'executes them. I\'ve built 16+ projects, 4 of them live; 242+ GitHub stars, 135+ forks.'
         ) },
         { h: L('İmza Yaklaşımım', 'My Signature Approach'), type: 'text', data: L(
           'Ben bir "Usta Yapıcı"yım (Master Builder). Taşları ben değil, ' +
@@ -59,11 +66,16 @@ export const BUILDINGS = [
           'the AI agents, do. With Claude Code, Cursor and opencode I design, plan and ship ' +
           'a product end-to-end, from idea to production.'
         ) },
-        { h: L('Rakamlarla', 'By the Numbers'), type: 'stats', data: PROFILE.stats },
-        { h: L('İki Kariyer, Tek Zihin', 'Two Careers, One Mind'), type: 'list', data: [
-          L('Dijital: 16+ proje, 4\'ü canlıda, 242+ GitHub yıldızı', 'Digital: 16+ projects, 4 live, 242+ GitHub stars'),
-          L('Kurumsal: 3 yıl operasyon (İK, depo, idari işler, İSG)', 'Corporate: 3 years of operations (HR, warehouse, admin, OHS)'),
-          L('Bu iki dünya: süreçleri dijitalleştirme + otomasyon + verimlilik', 'These two worlds: digitizing processes + automation + efficiency'),
+        { h: L('Rakamlarla', 'By the Numbers'), type: 'stats', data: [
+          { label: L('Geliştirilen Proje', 'Projects built'), value: '16+' },
+          { label: L('Canlıda Çalışan', 'Running in production'), value: '4' },
+          { label: L('GitHub Yıldızı', 'GitHub stars'), value: '242+' },
+          { label: L('Fork', 'Forks'), value: '135+' },
+        ]},
+        { h: L('Neler Yapıyorum?', 'What I Build'), type: 'list', data: [
+          L('Canlı ürünler: Scroll+ (mobil okuma), Sticraft (AI tasarım), FreeWeb & Lemma (MCP sunucuları)', 'Live products: Scroll+ (mobile reading), Sticraft (AI design), FreeWeb & Lemma (MCP servers)'),
+          L('Açık kaynak: 6+ depo, dünya çapında geliştiricilerce kullanılıyor', 'Open source: 6+ repos, used by developers worldwide'),
+          L('Geliştirme aşamasında: Agentra, Fein, Loop, Lexi, Argus', 'In development: Agentra, Fein, Loop, Lexi, Argus'),
         ]},
       ],
       links: [LINKS.github, LINKS.linkedin, LINKS.email, LINKS.phone],
@@ -96,24 +108,23 @@ export const BUILDINGS = [
   {
     id: 'scriptorium', type: 'scriptorium', rot: 90, pos: [-30, -12],
     title: L('Yazma Evi', 'The Scriptorium'),
-    subtitle: L('Yazma Evi · Eğitim & Beceriler', 'The Scriptorium · Education & Skills'),
+    subtitle: L('Yazma Evi · Beceri & Teknoloji', 'The Scriptorium · Skills & Tech'),
     content: {
       icon: '📜',
       intro: L(
-        'El yazmalarının ve bilginin saklandığı yer. Mehmet\'in eğitimi, sertifikaları ve tüm becerileri burada kayıtlı.',
-        'Where manuscripts and knowledge are kept. Mehmet\'s education, certificates and every skill are recorded here.'
+        'El yazmalarının ve bilginin saklandığı yer. Mehmet\'in tüm geliştirme becerileri ve yönettiği teknolojiler burada kayıtlı.',
+        'Where manuscripts and knowledge are kept. Every development skill and technology Mehmet directs is recorded here.'
       ),
       sections: [
-        { h: L('Eğitim', 'Education'), type: 'text', data: L(
-          'Kafkas Üniversitesi / Sarıkamış MYO · İş Sağlığı ve Güvenliği (Ön Lisans) (Haziran 2019)',
-          'Kafkas University / Sarıkamış Vocational School · Occupational Health and Safety (Associate degree) (June 2019)'
+        { h: L('Yaklaşım', 'The Approach'), type: 'text', data: L(
+          'Geleneksel elle kod yazmak yerine AI ajanlarını yöneterek ürün geliştiriyorum. ' +
+          'Önemli olan dili değil — sistemi kurmak, mimariyi tasarlamak ve doğru aracı ' +
+          'doğru işe koşmak.',
+          'Rather than hand-coding, I build products by directing AI agents. What matters ' +
+          'isn\'t the language — it\'s building the system, designing the architecture, ' +
+          'and routing the right tool to the right job.'
         ) },
-        { h: L('İlgili Dersler', 'Relevant Courses'), type: 'list', data: EDUCATION.courses },
-        { h: L('Sertifikalar', 'Certificates'), type: 'list', data: CERTIFICATES.map(c => L(
-          c.name.tr + ' — ' + c.org.tr + ' (' + c.year.tr + ')',
-          c.name.en + ' — ' + c.org.en + ' (' + c.year.en + ')'
-        )) },
-        { h: L('Beceri Kitaplığı', 'Skill Library'), type: 'rows', data: Object.entries(SKILLS).map(([k, v]) => ({ cols: [L(k, SKILL_KEY_EN[k] || k), L(v.map(x => x.tr).join(', '), v.map(x => x.en).join(', '))] })) },
+        { h: L('AI & Geliştirme Becerileri', 'AI & Development Skills'), type: 'list', data: SKILLS['AI / Geliştirme'] },
         { h: L('Yönettiği Teknolojiler', 'Technologies Directed'), type: 'rows', data: Object.entries(TECH).map(([k, v]) => ({ cols: [L(k, TECH_KEY_EN[k] || k), L(v.map(x => typeof x === 'string' ? x : x.tr).join(', '), v.map(x => typeof x === 'string' ? x : x.en).join(', '))] })) },
       ],
     },
@@ -148,47 +159,53 @@ export const BUILDINGS = [
   {
     id: 'tavern', type: 'tavern', rot: 270, pos: [30, 16],
     title: L('Kervansaray / Han', 'The Inn & Tavern'),
-    subtitle: L('Kervansaray / Han · İK · Misafir İlişkileri', 'The Inn & Tavern · HR · Guest Relations'),
+    subtitle: L('Kervansaray · AI Ajan İş Akışı', 'The Inn · AI Agent Workflow'),
     content: {
       icon: '🍺',
       intro: L(
-        'Yolcuların konakladığı, iş bulunduğu han. Mehmet burada misafir karşılar, personel alır — tıpkı Sodexo\'daki 3 yıl gibi.',
-        'The inn where travelers lodge and work is found. Here Mehmet receives guests and hires staff — just like his 3 years at Sodexo.'
+        'Yolcuların toplandığı han. Mehmet burada çıraklarını — AI ajanlarını — yönetir: mimariyi çizer, onlar inşa eder.',
+        'The inn where travelers gather. Here Mehmet directs his apprentices — the AI agents: he draws the architecture, they build it.'
       ),
       sections: [
-        { h: L('SODEXO · Bodrum (3 Yıl)', 'SODEXO · Bodrum (3 Years)'), type: 'text', data: L(
-          'Resepsiyonist / Personel İşleri ve Depo Sorumlusu — Ağu 2022 – Ağu 2025 (3 yıl)',
-          'Receptionist / HR & Warehouse Coordinator — Aug 2022 – Aug 2025 (3 years)'
+        { h: L('Çıraklar (AI Araçları)', 'The Apprentices (AI Tools)'), type: 'list', data: [
+          L('Claude Code — agentic kodlama, çok adımlı görevleri uçtan uca çözme', 'Claude Code — agentic coding, solving multi-step tasks end-to-end'),
+          L('Cursor — IDE içinde AI ile hızlı düzenleme ve refactor', 'Cursor — fast in-IDE AI editing and refactors'),
+          L('opencode — terminalden otonom kod üretimi ve döngüler', 'opencode — autonomous code generation and loops from the terminal'),
+        ]},
+        { h: L('İş Akışı', 'The Workflow'), type: 'list', data: [
+          L('Fikir → mimari kararı → plan → AI\'a uygulatma → canlıya alma', 'Idea → architecture decision → plan → have the AI execute → ship to production'),
+          L('Usta karar verir (ne, nasıl, hangi araç); çırak uygular', 'The Master decides (what, how, which tool); the apprentice implements'),
+          L('Her ürün fikirden canlıya kadar tek başına, AI gücüyle', 'Every product goes from idea to production solo, powered by AI'),
+        ]},
+        { h: L('Neden Etkili?', 'Why It Works'), type: 'text', data: L(
+          'AI hızlıdır ama yön olmadan dağınık kalır. Mehmet\'in gücü, doğru mimariyi ' +
+          'kurup AI\'ı disiplinli bir çırak gibi yönetmek — böylece küçük bir ekibin ' +
+          'yapamayacağını tek başına ship ediyor.',
+          'AI is fast but aimless without direction. Mehmet\'s edge is setting the right ' +
+          'architecture and directing the AI like a disciplined apprentice — so he ships, solo, ' +
+          'what a small team couldn\'t.'
         ) },
-        { h: L('İnsan Kaynakları & İşe Alım', 'Human Resources & Recruitment'), type: 'list', data: SKILLS['İnsan Kaynakları'] },
-        { h: L('İdari İşler & İletişim', 'Administrative & Communication'), type: 'list', data: SKILLS['İletişim & Yönetim'] },
-        { h: L('Yaptıkları', 'What He Did'), type: 'list', data: EXPERIENCE[0].points },
       ],
     },
   },
   {
     id: 'warehouse', type: 'warehouse', rot: 90, pos: [-32, 8],
     title: L('Ambar', 'The Warehouse'),
-    subtitle: L('Ambar · Lojistik & Envanter', 'The Warehouse · Logistics & Inventory'),
+    subtitle: L('Ambar · Altyapı & Sunucu', 'The Warehouse · Infrastructure & Servers'),
     content: {
       icon: '📦',
       intro: L(
-        'Köyün erzak ve malzeme deposu. Her giriş-çıkış kaydedilir, stok eksiksiz tutulur — Mehmet\'in depo yönetimi disiplini.',
-        'The village\'s store of provisions and materials. Every item in and out is logged, stock kept complete — Mehmet\'s warehouse discipline.'
+        'Köyün veri ve altyapı deposu. Her kayıt güvenli, her servis ayakta — Mehmet\'in sunucu disiplini.',
+        'The village\'s store of data and infrastructure. Every record safe, every service running — Mehmet\'s server discipline.'
       ),
       sections: [
-        { h: L('Lojistik & Depo', 'Logistics & Warehouse'), type: 'list', data: SKILLS['Lojistik & Depo'] },
-        { h: L('Sodexo Depo Sorumluluğu', 'Sodexo Warehouse Responsibility'), type: 'list', data: [
-          L('Kıyafet/uniforma deposunun tek başına yönetimi', 'Sole management of the uniform/clothing warehouse'),
-          L('Stok takibi, giriş/çıkış kayıtları, envanter kontrolü', 'Stock tracking, in/out records, inventory control'),
-          L('Malzeme tedarik planlaması ve dağıtım koordinasyonu', 'Material supply planning and distribution coordination'),
-          L('Düzenli envanter sayımları ve bütçe raporlaması', 'Regular inventory counts and budget reporting'),
-        ]},
-        { h: L('Dijital Paraleli', 'The Digital Parallel'), type: 'text', data: L(
-          'Bu depo disiplini, dijital dünyada veritabanı/envanter sistemlerine ' +
-          '(Prisma, Supabase, SQLite) ve otomatik stok/fiyat takibine (Agentra) doğrudan aktarılır.',
-          'This warehouse discipline transfers directly into the digital world: database/inventory systems ' +
-          '(Prisma, Supabase, SQLite) and automated stock/price tracking (Agentra).'
+        { h: L('Sunucu & Dağıtım', 'Server & Deployment'), type: 'list', data: TECH['Sunucu'].map(x => L(x, x)) },
+        { h: L('Veritabanları', 'Databases'), type: 'list', data: TECH['Veritabanı'].map(x => L(x, x)) },
+        { h: L('Nasıl İşliyor?', 'How It Runs'), type: 'text', data: L(
+          'Sunucu Hetzner\'da, alan adı/DNS Cloudflare\'da, dağıtım Docker + PM2 ile. ' +
+          'Her ürün kendi konteynerinde ayakta; güncellemeler kesintisiz, geri almalar anında.',
+          'Server on Hetzner, domain/DNS on Cloudflare, deployment via Docker + PM2. ' +
+          'Each product runs in its own container; updates are seamless, rollbacks instant.'
         ) },
       ],
     },
@@ -196,61 +213,70 @@ export const BUILDINGS = [
   {
     id: 'countingHouse', type: 'counting', rot: 0, pos: [-14, 32],
     title: L('Defterhane', 'The Counting House'),
-    subtitle: L('Defterhane · Ön Muhasebe', 'The Counting House · Pre-Accounting'),
+    subtitle: L('Defterhane · Etki & Metrikler', 'The Counting House · Impact & Metrics'),
     content: {
       icon: '🧮',
       intro: L(
-        'Hesabın, kalemin ve kaydın yeri. Mehmet burada defter tutar — ileri Excel, raporlama ve e-ticaret operasyonu.',
-        'Where accounts, the pen and the record live. Here Mehmet keeps the books — advanced Excel, reporting and e-commerce operations.'
+        'Hesabın ve kalemin yeri. Mehmet burada ürünlerinin etkisini sayar — yıldızlar, indirmeler, canlı servisler.',
+        'Where accounts are kept. Here Mehmet tallies the impact of his products — stars, downloads, live services.'
       ),
       sections: [
-        { h: L('Ön Muhasebe & Operasyon', 'Pre-Accounting & Operations'), type: 'list', data: SKILLS['Ön Muhasebe'] },
-        { h: L('E-Ticaret / Pazaryeri', 'E-Commerce / Marketplace'), type: 'list', data: [
-          L('Trendyol paneli: sipariş yönetimi, stok senkronizasyonu, fiyat güncelleme', 'Trendyol panel: order management, stock synchronization, price updates'),
-          L('Kitapsihirbazı (2019): sipariş takibi, ürün listeleme, müşteri iletişimi', 'Kitapsihirbazı (2019): order tracking, product listing, customer communication'),
+        { h: L('Genel Etki', 'Overall Impact'), type: 'stats', data: [
+          { label: L('Geliştirilen Proje', 'Projects built'), value: '16+' },
+          { label: L('Canlıda Çalışan', 'Running in production'), value: '4' },
+          { label: L('GitHub Yıldızı', 'GitHub stars'), value: '242+' },
+          { label: L('Fork', 'Forks'), value: '135+' },
+          { label: L('Takipçi', 'Followers'), value: '66' },
+          { label: L('Açık Kaynak Depo', 'Open-source repos'), value: '6+' },
+        ]},
+        { h: L('Ürün Metrikleri', 'Product Metrics'), type: 'list', data: [
+          L('Scroll+ — 300+ indirme, sıfır reklam bütçesi', 'Scroll+ — 300+ downloads, zero ad budget'),
+          L('Sticraft — Etsy satıcıları için AI wrap tasarım SaaS\'ı', 'Sticraft — an AI wrap-design SaaS for Etsy sellers'),
+          L('FreeWeb MCP — 43★ · 9 fork · Toolradar ödüllü', 'FreeWeb MCP — 43★ · 9 forks · Toolradar award'),
+          L('Lemma MCP — 65★ · 8 fork · tüm projelerin temeli', 'Lemma MCP — 65★ · 8 forks · the foundation of every project'),
         ]},
         { h: L('Amacı', 'The Goal'), type: 'text', data: L(
-          'Operasyon birikimini ön muhasebeye aktarmak: fatura/tahsilat, cari ve ' +
-          'kasa takibi ile muhasebe yazılımlarını hızlıca öğrenip sorumluluğunu artırmak.',
-          'To carry operations experience into pre-accounting: invoices/collections, current-account ' +
-          'and cash tracking, quickly learning accounting software and growing his responsibility.'
+          'Her ürün gerçek kullanıcılar için canlıya alınır. Önemli olan "kaç kod satırı" değil — ' +
+          'kaç kişinin hayatına dokunduğu ve neyi otomatikleştirdiği.',
+          'Every product is shipped live for real users. What matters isn\'t "lines of code" — ' +
+          'it\'s how many lives it touches and what it automates.'
         ) },
       ],
     },
   },
   {
     id: 'washHouse', type: 'washhouse', rot: 45, pos: [-30, -28],
-    title: L('Çamaşırhane', 'The Wash House'),
-    subtitle: L('Çamaşırhane · Tekstil Bakım & Hijyen', 'The Wash House · Textile Care & Hygiene'),
+    title: L('İşleme Evi', 'The Processing House'),
+    subtitle: L('İşleme Evi · Otomatik Üretim Hatları', 'The Processing House · Automated Pipelines'),
     content: {
       icon: '🧺',
       intro: L(
-        '5.000 kişilik kışlanın çamaşırhanesi. Askerde üstlendiği bu görev, yüksek hacimli operasyon ve hijyen disiplinini öğretti.',
-        'The laundry of a 5,000-person garrison. This military assignment taught him high-volume operations and hygiene discipline.'
+        'Yüksek hacimli işin döndüğü yer. Mehmet burada insan müdahalesi olmadan çalışan otomatik üretim hatları kurar.',
+        'Where high-volume work gets done. Here Mehmet builds production lines that run without human intervention.'
       ),
       sections: [
-        { h: L('TSK · Manisa (Askerlik, 1 Yıl)', 'Turkish Armed Forces · Manisa (Military, 1 Year)'), type: 'text', data: L(
-          'Çamaşırhane Sorumlusu — Askerlik Hizmeti (1 yıl)',
-          'Laundry Manager — Military service (1 year)'
-        ) },
-        { h: L('Sorumluluk', 'Responsibilities'), type: 'list', data: EXPERIENCE[1].points },
-        { h: L('Kazanımlar', 'Takeaways'), type: 'list', data: [
-          L('Yüksek hacimli operasyon koordinasyonu', 'High-volume operation coordination'),
-          L('Hijyen ve sanitasyon standartları, kimyasal madde yönetimi', 'Hygiene and sanitation standards, chemical management'),
-          L('Vardiya planlama ve sistemli raporlama', 'Shift planning and systematic reporting'),
+        { h: L('Otomatik Hatlar', 'Automated Pipelines'), type: 'rows', data: [
+          { cols: [L('Agentra', 'Agentra'), L('400K+ satıcı için AI fiyat takibi & otomatik fiyatlama', 'AI price tracking & repricing for 400K+ sellers')] },
+          { cols: [L('Fein', 'Fein'), L('13 aşamalı tam otomatik YouTube Shorts üretim hattı', 'A 13-stage fully automated YouTube Shorts pipeline')] },
         ]},
+        { h: L('Neden Otomasyon?', 'Why Automation?'), type: 'text', data: L(
+          'Tekrarlı işi AI\'a devretmek, Mehmet\'in yeni ürünler tasarlamaya zaman ' +
+          'ayırmasını sağlar. Hatlar 7/24 çalışır; o uyurken bile köy üretime devam eder.',
+          'Delegating repetitive work to AI frees Mehmet to design new products. ' +
+          'The pipelines run 24/7; even while he sleeps, the village keeps producing.'
+        ) },
       ],
     },
   },
   {
     id: 'watchtower', type: 'watchtower', rot: 225, pos: [32, -28],
     title: L('Gözcü Kulesi', 'The Watchtower'),
-    subtitle: L('Gözcü Kulesi · Güvenlik & İSG', 'The Watchtower · Security & OHS'),
+    subtitle: L('Gözcü Kulesi · Siber Güvenlik', 'The Watchtower · Cybersecurity'),
     content: {
       icon: '🗼',
       intro: L(
-        'Köyü tehlikelere karşı gözeten kule. Mehmet hem siber güvenlik (Argus) hem de iş güvenliği (İSG) konusunda gözcülük yapar.',
-        'The tower that watches the village against danger. Mehmet stands watch over both cybersecurity (Argus) and workplace safety (OHS).'
+        'Köyü dijital tehlikelere karşı gözeten kule. Mehmet burada Argus — otonom güvenlik tarayıcısı — ile siber tehditleri tarar.',
+        'The tower that watches the village against digital danger. Here Mehmet scans cyber threats with Argus, his autonomous security scanner.'
       ),
       sections: [
         { h: L('Argus — AI Güvenlik Tarayıcısı', 'Argus — AI Security Scanner'), type: 'list', data: [
@@ -258,12 +284,16 @@ export const BUILDINGS = [
           L('Docker sandbox içinde dinamik test betiği üretme', 'Dynamic test-script generation inside a Docker sandbox'),
           L('Skill tabanlı zafiyet metodolojisi (XSS, SQLi, SSRF, LFI)', 'Skill-based vulnerability methodology (XSS, SQLi, SSRF, LFI)'),
         ]},
-        { h: L('İş Sağlığı ve Güvenliği', 'Occupational Health & Safety'), type: 'list', data: SKILLS['İSG & Güvenlik'] },
-        { h: L('İki Gözcülük', 'A Twin Watch'), type: 'text', data: L(
-          'İSG eğitimi (ön lisans) tehlike algısını, Argus ise dijital tehditleri ' +
-          'tarar. Her ikisi de "riski önceden görme" same disiplini.',
-          'OHS training (associate degree) sharpens hazard awareness, while Argus scans digital threats. ' +
-          'Both share the same discipline of "seeing risk ahead of time".'
+        { h: L('Güvenlik Disiplini', 'Security Discipline'), type: 'list', data: [
+          L('Konteyner izolasyonu: her tarama ayrı Docker sandbox\'ında', 'Container isolation: every scan in its own Docker sandbox'),
+          L('Otomatik zafiyet tespiti ve raporlama', 'Automated vulnerability detection and reporting'),
+          L('Defansif yaklaşım: ürünleri baştan güvenli tasarlamak', 'Defensive approach: designing products secure-by-default'),
+        ]},
+        { h: L('Felsefe', 'The Philosophy'), type: 'text', data: L(
+          'Riski önceden görmek — ister bir zafiyet, ister bir kırılma noktası. ' +
+          'Argus, Mehmet\'in "sorun çıkmadan önle" zihniyetinin dijital yansıması.',
+          'Seeing risk ahead of time — whether a vulnerability or a breaking point. ' +
+          'Argus is the digital reflection of Mehmet\'s "prevent before it breaks" mindset.'
         ) },
       ],
     },
@@ -275,8 +305,8 @@ export const BUILDINGS = [
     content: {
       icon: '🔨',
       intro: L(
-        'Usta\'nın hâlâ üzerinde çalıştığı icatların atölyesi. Her tezgâhta yarı bitmiş bir proje: Agentra, Sticraft, Fein, Loop, Lexi.',
-        'The workshop of inventions the Master is still building. Every bench holds a half-finished project: Agentra, Sticraft, Fein, Loop, Lexi.'
+        'Usta\'nın hâlâ üzerinde çalıştığı icatların atölyesi. Her tezgâhta yarı bitmiş bir proje: Agentra, Fein, Loop, Lexi, Argus.',
+        'The workshop of inventions the Master is still building. Every bench holds a half-finished project: Agentra, Fein, Loop, Lexi, Argus.'
       ),
       sections: [
         { h: L('Geliştirme Aşamasında', 'In Development'), type: 'rows', data: INDEV.map(p => ({ cols: [p.name, L(p.desc.tr + ' (' + p.tech + ')', p.desc.en + ' (' + p.tech + ')')] })) },
@@ -291,53 +321,61 @@ export const BUILDINGS = [
   },
   {
     id: 'shrine', type: 'shrine', rot: 0, pos: [0, 38],
-    title: L('Koruyucu Şapel', 'The Safety Shrine'),
-    subtitle: L('Koruyucu Şapel · İş Sağlığı ve Güvenliği', 'The Safety Shrine · Occupational Health & Safety'),
+    title: L('Zanaat Şapeli', 'The Craftsman\'s Chapel'),
+    subtitle: L('Zanaat Şapeli · Açık Kaynak Felsefesi', 'The Craftsman\'s Chapel · Open-Source Philosophy'),
     content: {
       icon: '⛑️',
       intro: L(
-        'Köyü koruyan azizin şapeli. Mehmet\'in üniversite diploması İSG — güvenlik kültürü onun temel taşıdır.',
-        'The chapel of the saint who guards the village. Mehmet\'s university degree is in OHS — a safety culture is his cornerstone.'
+        'Zanaata adanmış şapel. Mehmet araçlarını — FreeWeb, Lemma — dünyayla paylaşır: bilgi çoğaldıkça değer kazanır.',
+        'A chapel devoted to craft. Mehmet shares his tools — FreeWeb, Lemma — with the world: knowledge gains value as it spreads.'
       ),
       sections: [
-        { h: L('İSG Eğitimi', 'OHS Education'), type: 'text', data: L(
-          'İş Sağlığı ve Güvenliği (Ön Lisans) — Kafkas Üniversitesi / Sarıkamış MYO (Haziran 2019)',
-          'Occupational Health and Safety (Associate degree) — Kafkas University / Sarıkamış Vocational School (June 2019)'
+        { h: L('Neden Açık Kaynak?', 'Why Open Source?'), type: 'text', data: L(
+          'Kullandığı araçları kendisi yapmış ve dünyaya vermiş: FreeWeb MCP (AI\'a ücretsiz ' +
+          'web erişimi) ve Lemma MCP (AI kalıcı bellek). Dünya çapında geliştiriciler ' +
+          'bunları kendi iş akışlarında kullanıyor.',
+          'He built the tools he needed and gave them away: FreeWeb MCP (free web access ' +
+          'for AI) and Lemma MCP (AI persistent memory). Developers worldwide use them in ' +
+          'their own workflows.'
         ) },
-        { h: L('İSG Yetkinlikleri', 'OHS Competencies'), type: 'list', data: SKILLS['İSG & Güvenlik'] },
-        { h: L('İlgili Dersler', 'Relevant Courses'), type: 'list', data: EDUCATION.courses },
+        { h: L('İlkeler', 'Principles'), type: 'list', data: [
+          L('Açık kaynak katkısı ve topluluk yönetimi', 'Open-source contribution and community management'),
+          L('Ücretsiz erişim — araçları ödeme duvarı olmadan paylaşmak', 'Free access — sharing tools without paywalls'),
+          L('Developer Program üyeliği ve sürdürülen paketler (npm/JSR)', 'Developer Program membership and maintained packages (npm/JSR)'),
+        ]},
       ],
     },
   },
   {
     id: 'townHall', type: 'townhall', rot: 0, pos: [26, 34],
     title: L('Konak / Belediye', 'The Town Hall'),
-    subtitle: L('Konak / Belediye · Site & Tesis Yönetimi', 'The Town Hall · Site & Facility Management'),
+    subtitle: L('Konak · İletişim & İşbirliği', 'The Town Hall · Contact & Collaboration'),
     content: {
       icon: '🏛️',
       intro: L(
-        'Köyün yönetildiği yer. Mehmet tesis/site yönetimi, paydaş ilişkileri ve bütçe takibi konularında deneyimlidir.',
-        'Where the village is run. Mehmet has experience in facility/site management, stakeholder relations and budget tracking.'
+        'Köyün yönetildiği yer. Mehmet\'le çalışmak isteyenler buradan başlar — fikirden canlı ürüne, tek bir noktadan.',
+        'Where the village is run. Anyone who wants to work with Mehmet starts here — from idea to live product, one point of contact.'
       ),
       sections: [
-        { h: L('Site & Tesis Yönetimi', 'Site & Facility Management'), type: 'list', data: [
-          L('Günlük operasyon koordinasyonu, hizmet kalitesi takibi', 'Daily operations coordination, service-quality tracking'),
-          L('Personel yönetimi: alım, görev dağılımı, vardiya planlama', 'Staff management: hiring, task assignment, shift planning'),
-          L('Bütçe/aidat ve maliyet takibi, harcama raporlama', 'Budget/dues and cost tracking, expense reporting'),
-          L('Paydaş/kiracı/misafir ilişkileri, çatışma çözümü', 'Stakeholder/tenant/guest relations, conflict resolution'),
+        { h: L('Nasıl Çalışırım?', 'How I Work'), type: 'list', data: [
+          L('Bir fikir getir — sıfırdan canlı ürüne tek başına götüreyim', 'Bring an idea — I\'ll take it from zero to live product, solo'),
+          L('Frontend, backend, veritabanı, dağıtım: uçtan uca', 'Frontend, backend, database, deployment: end-to-end'),
+          L('AI gücüyle hızlı teslim; mimari kararları ben alırım', 'Fast delivery powered by AI; I own the architecture decisions'),
+          L('Taşınmaya açık ve uzaktan çalışmaya hazır', 'Willing to relocate and ready for remote work'),
         ]},
-        { h: L('Referanslar', 'References'), type: 'list', data: REFERENCES.map(r => L(
-          r.name + ' — ' + r.role.tr + ' · ' + r.phone,
-          r.name + ' — ' + r.role.en + ' · ' + r.phone
-        )) },
+        { h: L('İletişim', 'Contact'), type: 'list', data: [
+          PROFILE.contact.phone, PROFILE.contact.email,
+          PROFILE.contact.github, PROFILE.contact.linkedin,
+        ]},
       ],
+      links: [LINKS.email, LINKS.phone, LINKS.github, LINKS.linkedin],
     },
   },
   // --- Generic residences (atmosphere + small facts) -------------------------
   {
     id: 'house-nw', type: 'house', rot: 90, pos: [-16, -16],
     title: L('Köy Evi', 'Village House'),
-    subtitle: L('Doğum & Köken', 'Birth & Origin'),
+    subtitle: L('Köy Evi · İletişim & Bağlantı', 'Village House · Contact & Links'),
     content: {
       icon: '🏠',
       intro: L(
@@ -345,11 +383,11 @@ export const BUILDINGS = [
         'An ordinary village house — but there\'s a note on the door.'
       ),
       sections: [
-        { h: L('Köken', 'Origin'), type: 'stats', data: [
+        { h: L('Hızlı Bilgiler', 'Quick Facts'), type: 'stats', data: [
           { label: L('Doğum Yılı', 'Year of birth'), value: String(PROFILE.born) },
-          { label: L('İkamet', 'Residence'), value: 'Kars' },
-          { label: L('Durum', 'Status'), value: PROFILE.military },
+          { label: L('İkamet', 'Residence'), value: 'Kars / Türkiye' },
           { label: L('Taşınma', 'Relocation'), value: L('Açık', 'Open') },
+          { label: L('Çalışma', 'Work mode'), value: L('Uzaktan / Hibrit', 'Remote / Hybrid') },
         ]},
         { h: L('İletişim', 'Contact'), type: 'list', data: [
           PROFILE.contact.phone, PROFILE.contact.email,
@@ -361,18 +399,18 @@ export const BUILDINGS = [
   },
   {
     id: 'house-ne', type: 'house', rot: 270, pos: [16, -16],
-    title: L('Bitig Basımevi', 'Bitig Press House'),
-    subtitle: L('Bitig Basımevi · Otonom İçerik Fabrikası', 'Bitig Press House · Autonomous Content Factory'),
+    title: L('Sticraft Atölyesi', 'Sticraft Studio'),
+    subtitle: L('Sticraft Atölyesi · AI Tasarım Platformu', 'Sticraft Studio · AI Design Platform'),
     content: {
-      icon: ' Gutenberg',
+      icon: '🎨',
       intro: L(
-        'Bu evde kimse uyumaz — 4 AI ajanı her 6 saatte bir makale basar.',
-        'No one sleeps in this house — 4 AI agents publish an article every 6 hours.'
+        'Bu evde tasarımlar canlanır — Etsy satıcıları için AI ile bardak wrap (tumbler wrap) tasarlayan bir SaaS.',
+        'This house brings designs to life — a SaaS that designs tumbler wraps with AI for Etsy sellers.'
       ),
       sections: [
-        { h: L('Bitig — Otonom İçerik Platformu', 'Bitig — Autonomous Content Platform'), type: 'projects', data: [PROJECTS[1]] },
+        { h: L('Sticraft — AI Tasarım Platformu', 'Sticraft — AI Design Platform'), type: 'projects', data: [PROJECTS[1]] },
       ],
-      links: [LINKS.bitig],
+      links: [LINKS.sticraft],
     },
   },
   {
@@ -416,8 +454,8 @@ export const BUILDINGS = [
 
 // -----------------------------------------------------------------------------
 //  NPCs — villagers, each personifying a facet / project
-//  Proper names (Usta Yapıcı, Halil, Ayşe...) stay Turkish; only dialog lines
-//  and the descriptive part of each role are translated.
+//  Proper names stay Turkish; only dialog lines and the descriptive part of
+//  each role are translated.
 // -----------------------------------------------------------------------------
 export const NPCS = [
   {
@@ -431,12 +469,12 @@ export const NPCS = [
     ],
   },
   {
-    id: 'npc-scribe', name: 'Yazıcı Cellad', role: L('The Scribe · Eğitim', 'The Scribe · Education'),
+    id: 'npc-scribe', name: 'Yazıcı Cellad', role: L('The Scribe · Beceri & Tech', 'The Scribe · Skills & Tech'),
     pos: [-26, -16], tone: 'wood', wander: 2,
     dialog: [
       L('Pst... Yazma Evi\'ne hoş geldin. Ben kâtibim.', 'Psst... welcome to the Scriptorium. I\'m the scribe.'),
-      L('Usta, Sarıkamış MYO\'da İş Sağlığı ve Güvenliği okudu — 2019.', 'The Master studied Occupational Health and Safety at Sarıkamış Vocational School — in 2019.'),
-      L('Etkili İletişim sertifikası var, Boğaziçi\'nden. Konuşmayı bilir yani.', 'He holds an Effective Communication certificate from Boğaziçi. So he knows how to talk.'),
+      L('Usta\'nın yönettiği teknolojiler hep burada, defterimde kayıtlı: React, Three.js, Node, Docker...', 'The technologies the Master directs are all recorded in my ledger: React, Three.js, Node, Docker...'),
+      L('Önemli olan dil değil — sistemi kurmak, mimariyi tasarlamak.', 'It\'s not about the language — it\'s about building the system, designing the architecture.'),
       L('Beceri kitaplığı içerde. Hepsi kayıtlı defterimde.', 'The skill library is inside. All of it is recorded in my ledger.'),
     ],
   },
@@ -451,43 +489,43 @@ export const NPCS = [
     ],
   },
   {
-    id: 'npc-innkeeper', name: 'Hancı Ayşe', role: L('The Innkeeper · İK', 'The Innkeeper · HR'),
+    id: 'npc-innkeeper', name: 'Hancı Ayşe', role: L('The Innkeeper · AI İş Akışı', 'The Innkeeper · AI Workflow'),
     pos: [28, 12], tone: 'green', wander: 2,
     dialog: [
-      L('Hoş geldin Han\'a! Yorgunsan ateş başına.', 'Welcome to the Inn! If you\'re tired, come to the fire.'),
-      L('Usta 3 yıl Sodexo\'da personel aldı, misafir karşıladı.', 'For 3 years at Sodexo the Master hired staff and received guests.'),
-      L('İlan, mülakat, oryantasyon — hepsini uçtan uca bilir.', 'Job posts, interviews, onboarding — he knows them all end-to-end.'),
-      L('Çatışma mı var? Çözer. İletişim onun gücü.', 'A conflict? He resolves it. Communication is his strength.'),
+      L('Hoş geldin Han\'a! Çıraklar ateş başında bekliyor.', 'Welcome to the Inn! The apprentices are waiting by the fire.'),
+      L('Usta mimariyi çizer, çıraklar — Claude Code, Cursor, opencode — inşa eder.', 'The Master draws the architecture; the apprentices — Claude Code, Cursor, opencode — build it.'),
+      L('O karar verir, onlar uygular. Hızları inanılmaz.', 'He decides, they execute. Their speed is unreal.'),
+      L('Tek başına, küçük bir ekibin yapamayacağını ship ediyor.', 'Solo, he ships what a small team couldn\'t.'),
     ],
   },
   {
-    id: 'npc-quartermaster', name: 'Levazımcı Veli', role: L('The Quartermaster · Depo', 'The Quartermaster · Warehouse'),
+    id: 'npc-quartermaster', name: 'Levazımcı Veli', role: L('The Quartermaster · Sunucu', 'The Quartermaster · Servers'),
     pos: [-28, 16], tone: 'blue', wander: 2,
     dialog: [
       L('Ambara girerken defteri imzala. Kural bu.', 'Sign the ledger when you enter the warehouse. That\'s the rule.'),
-      L('Usta kıyafet deposunu tek başına yönetti — stok, giriş-çıkış, sayım.', 'The Master ran the uniform warehouse alone — stock, in/out, counts.'),
-      L('Bir tane bile malzeme kaybolmaz onun elinde. Sistemli çalışır.', 'Not a single item goes missing in his hands. He works systematically.'),
-      L('Bu disiplin şimdi veritabanlarına ve Agentra\'ya aktı.', 'That discipline now flows into databases and Agentra.'),
+      L('Sunucu Hetzner\'da, DNS Cloudflare\'da, her şey Docker + PM2 ile ayakta.', 'Server on Hetzner, DNS on Cloudflare, everything running on Docker + PM2.'),
+      L('Veritabanları kusursuz: PostgreSQL, SQLite, Supabase. Tek kayıt kaybolmaz.', 'Databases flawless: PostgreSQL, SQLite, Supabase. Not a record goes missing.'),
+      L('Bu disiplin canlıdaki 4 ürünü ayakta tutuyor.', 'That discipline keeps his 4 live products running.'),
     ],
   },
   {
-    id: 'npc-bookkeeper', name: 'Muhasebeci Zeynep', role: L('The Bookkeeper · Ön Muhasebe', 'The Bookkeeper · Pre-Accounting'),
+    id: 'npc-bookkeeper', name: 'Muhasebeci Zeynep', role: L('The Bookkeeper · Metrikler', 'The Bookkeeper · Metrics'),
     pos: [-10, 28], tone: 'wood', wander: 2,
     dialog: [
-      L('Defterhane\'ye hoş geldin. Hesap burada tutulur.', 'Welcome to the Counting House. The accounts are kept here.'),
-      L('Usta Excel\'i ileri seviye bilir — Pivot, Düşeyara, formüller.', 'The Master knows Excel at an advanced level — Pivot, VLOOKUP, formulas.'),
-      L('Trendyol panelinde sipariş, stok, fiyat yönetimi yaptı.', 'He managed orders, stock and pricing on the Trendyol panel.'),
-      L('Ön muhasebeye geçmek istiyor; cari, kasa, fatura öğrenmeye hazır.', 'He wants to move into pre-accounting; ready to learn current accounts, cash, invoices.'),
+      L('Defterhane\'ye hoş geldin. Rakamlar burada tutulur.', 'Welcome to the Counting House. The numbers are kept here.'),
+      L('16+ proje, 4\'ü canlıda, 242 yıldız, 135 fork. Hesap net.', '16+ projects, 4 live, 242 stars, 135 forks. The math is clear.'),
+      L('Scroll+ 300+ indirme — sıfır reklam bütçesiyle.', 'Scroll+ — 300+ downloads, with zero ad budget.'),
+      L('Önemli olan kaç satır kod değil — kaç kişinin işini çözdüğü.', 'What matters isn\'t lines of code — it\'s how many people\'s problems it solved.'),
     ],
   },
   {
-    id: 'npc-fuller', name: 'Çamaşırıcı Hasan', role: L('The Fuller · Çamaşırhane', 'The Fuller · Wash House'),
+    id: 'npc-fuller', name: 'Otomasyoncu Hasan', role: L('The Automator · Otomasyon', 'The Automator · Automation'),
     pos: [-26, -24], tone: 'blue', wander: 1.5,
     dialog: [
-      L('Phh... Buhar tüter. 5.000 kişinin çamaşırı yıkanır burada.', 'Phew... steam billows. The laundry of 5,000 people is washed here.'),
-      L('Usta askerde bu çamaşırhaneye tek başına baktı — 1 yıl boyunca.', 'In the military the Master looked after this laundry alone — for a year.'),
-      L('Yıkama, kurutma, ütüleme, katlama... hijyen kuralının kuralı.', 'Washing, drying, ironing, folding... the rule of hygiene is the rule.'),
-      L('Kimyasal madde stoku bile onun elindeydi. Disiplin dediğin bu.', 'Even the chemical stock was in his hands. This is what discipline means.'),
+      L('Phh... makineler hiç durmaz. Yüksek hacim burada işlenir.', 'Phew... the machines never stop. High volume gets processed here.'),
+      L('Agentra, 400 bin satıcının fiyatını otomatik takip ediyor.', 'Agentra automatically tracks prices for 400 thousand sellers.'),
+      L('Fein 13 aşamada tam otomatik YouTube Shorts üretiyor.', 'Fein produces YouTube Shorts fully automatically in 13 stages.'),
+      L('Usta uyurken bile üretim devam eder. Otomasyon dediğin bu.', 'Even while the Master sleeps, production continues. This is automation.'),
     ],
   },
   {
@@ -495,9 +533,9 @@ export const NPCS = [
     pos: [28, -24], tone: 'wood', wander: 1.5,
     dialog: [
       L('Dur! Kim o? ...Ha, yolcu. Geçebilirsin.', 'Halt! Who goes there? ...Oh, a traveler. You may pass.'),
-      L('Kuleden her şeyi görürüm. Siber tehdit mi, iş kazası mı — fark etmez.', 'From the tower I see everything. Cyber threat or workplace accident — doesn\'t matter.'),
+      L('Kuleden her dijital tehdidi görürüm.', 'From the tower I see every digital threat.'),
       L('Argus adında bir tarayıcım var: XSS, SQLi, SSRF... hepsini yakalar.', 'I have a scanner called Argus: XSS, SQLi, SSRF... it catches them all.'),
-      L('Usta İSG mezunu. Riski görünce anlar. Tehlikeyi sevmez.', 'The Master is an OHS graduate. He recognizes risk on sight. He dislikes danger.'),
+      L('Her tarama ayrı bir Docker sandbox\'ında. Güvenlik önce gelir.', 'Every scan runs in its own Docker sandbox. Security comes first.'),
     ],
   },
   {
@@ -505,7 +543,7 @@ export const NPCS = [
     pos: [6, 30], tone: 'red', wander: 2,
     dialog: [
       L('Çekiç sesini duyar mısın? Atölye hiç durmaz.', 'Can you hear the hammers? The workshop never stops.'),
-      L('Üzerinde çalıştığımız çok şey var: Agentra, Sticraft, Fein, Loop, Lexi...', 'We have a lot in the works: Agentra, Sticraft, Fein, Loop, Lexi...'),
+      L('Üzerinde çalıştığımız çok şey var: Agentra, Fein, Loop, Lexi...', 'We have a lot in the works: Agentra, Fein, Loop, Lexi...'),
       L('Loop en tuhafi — gece boyu kendi kendine kod yazan bir ajan.', 'Loop is the strangest — an agent that codes on its own all night long.'),
       L('Usta uyurken bile köy büyür. Çıraklar hiç uyumaz.', 'Even while the Master sleeps, the village grows. The apprentices never sleep.'),
     ],
@@ -516,7 +554,7 @@ export const NPCS = [
     dialog: [
       L('DUYURU! DUYURU! Mehmet Apaydın taşınmaya hazır!', 'HEAR YE! HEAR YE! Mehmet Apaydın is ready to relocate!'),
       L('16 proje yaptı, 4\'ü canlıda, 242 yıldız topladı!', 'He built 16 projects, 4 of them live, and gathered 242 stars!'),
-      L('İK, depo, muhasebe, İSG — hepsini bilir!', 'HR, warehouse, accounting, OHS — he knows them all!'),
+      L('Frontend, backend, veritabanı, dağıtım — hepsini uçtan uca bilir!', 'Frontend, backend, database, deployment — he knows them all end-to-end!'),
       L('İş mi arıyorsun? Konağa git, Usta\'yı bul!', 'Looking to hire? Go to the Keep, find the Master!'),
     ],
   },

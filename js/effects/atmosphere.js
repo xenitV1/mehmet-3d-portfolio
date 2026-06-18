@@ -239,52 +239,208 @@ export function create(scene) {
   });
 
   // =========================================================================
-  //  3. BANNER FLAGS  (tall wood poles + waving cloth — travelling sine skew)
+  //  3. HERALDIC BANNER STANDARDS  (tall pole + gold finial + a BIG hanging
+  //     banner: contrasting field + a clear gold CHARGE painted via canvas,
+  //     a swallowtail bottom + gold FRINGE, hanging with gravity and a
+  //     multi-segment flutter). Big enough to read across the village.
   // =========================================================================
   const banners = [];
-  const poleGeo = new THREE.CylinderGeometry(0.12, 0.14, 6, 6);
+  const poleGeo = new THREE.CylinderGeometry(0.13, 0.16, 8, 7);
 
-  for (const b of BANNER_SPOTS) {
+  // Three distinct heraldic designs (field color + charge kind), all using the
+  // single gold accent for the charge so they read as one ruling house.
+  const HERALDS = [
+    { field: 0x9a2a22, charge: 'cross' }, // wax-red field, gold cross
+    { field: 0x2c4a6e, charge: 'sun' },   // deep blue field, gold sun
+    { field: 0x8a3b2e, charge: 'chevron' }, // terracotta field, gold chevron
+  ];
+
+  // Paint a banner canvas: filled field + a bold gold charge + gold fringe
+  // border. Returns a CanvasTexture (SRGB). The swallowtail notch is drawn as
+  // transparent wedges at the bottom so the cloth shape itself reads swallowtail.
+  function makeBannerTexture(field, charge) {
+    const W = 128, H = 192;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    // field
+    ctx.fillStyle = '#' + field.toString(16).padStart(6, '0');
+    ctx.fillRect(0, 0, W, H);
+    // subtle vertical cloth shading (lighter centre, darker edges)
+    const shade = ctx.createLinearGradient(0, 0, W, 0);
+    shade.addColorStop(0, 'rgba(0,0,0,0.28)');
+    shade.addColorStop(0.5, 'rgba(255,255,255,0.10)');
+    shade.addColorStop(1, 'rgba(0,0,0,0.28)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, W, H);
+    // GOLD charge (bold, centred) — the readable symbol
+    const gold = '#e8b84b';
+    ctx.fillStyle = gold;
+    ctx.strokeStyle = gold;
+    if (charge === 'cross') {
+      // thick latin cross
+      const cw = 26;
+      ctx.fillRect(W / 2 - cw / 2, 36, cw, 110);        // vertical
+      ctx.fillRect(W / 2 - 42, 70, 84, 26);             // horizontal arm
+    } else if (charge === 'sun') {
+      // radiant sun: centre disc + rays
+      ctx.beginPath(); ctx.arc(W / 2, 92, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 10;
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 + Math.cos(a) * 30, 92 + Math.sin(a) * 30);
+        ctx.lineTo(W / 2 + Math.cos(a) * 48, 92 + Math.sin(a) * 48);
+        ctx.stroke();
+      }
+    } else { // chevron
+      ctx.lineWidth = 16;
+      ctx.beginPath();
+      ctx.moveTo(28, 130);
+      ctx.lineTo(W / 2, 64);
+      ctx.lineTo(W - 28, 130);
+      ctx.stroke();
+    }
+    // gold FRINGE border around the field
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = gold;
+    ctx.strokeRect(3, 3, W - 6, H - 6);
+    // SWALLOWTAIL notch: cut a big transparent V out of the bottom-centre so the
+    // cloth itself ends in two points. Kept bold so it reads from afar.
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - 34, H);
+    ctx.lineTo(W / 2, H - 52);
+    ctx.lineTo(W / 2 + 34, H);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    // re-draw the field-free notch outline by stroking gold along the two notch
+    // edges (the cut already removed the field there; this adds a gold fringe
+    // on the new V edges so the swallowtail reads as a finished edge).
+    ctx.lineWidth = 5; ctx.strokeStyle = gold;
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - 34, H); ctx.lineTo(W / 2, H - 52); ctx.lineTo(W / 2 + 34, H);
+    ctx.stroke();
+
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  // Each banner hangs from a crossarm near the pole top. The cloth is built as
+  // 3 vertical segments so it can sag (gravity) and flutter (travelling wave).
+  for (let i = 0; i < BANNER_SPOTS.length; i++) {
+    const spot = BANNER_SPOTS[i];
+    const herald = HERALDS[i % HERALDS.length];
+    const tex = makeBannerTexture(herald.field, herald.charge);
+
     const bg = new THREE.Group();
-    bg.position.set(b.x, 0, b.z);
+    bg.position.set(spot.x, 0, spot.z);
 
+    // tall pole
     const pole = new THREE.Mesh(poleGeo, MAT.wood);
-    pole.position.y = 3;
+    pole.position.y = 4;
     pole.castShadow = true;
     pole.receiveShadow = true;
     bg.add(pole);
     meshCount++;
+    // gold finial (ball) on top — the house accent
+    const finial = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 7), MAT.goldGlow);
+    finial.position.y = 8.1;
+    finial.castShadow = false;
+    bg.add(finial);
+    meshCount++;
+    // crossarm the banner hangs from
+    const arm = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.07, 0.07, 2.0, 6), MAT.wood,
+    );
+    arm.rotation.z = Math.PI / 2;
+    arm.position.set(0.7, 7.4, 0);
+    arm.castShadow = true;
+    bg.add(arm);
+    meshCount++;
 
-    // Flag cloth: stacked planes skewed each frame for a travelling wave.
+    // cloth: a SWALLOWTAIL banner built from a THREE.Shape with a notched
+    // bottom contour, triangulated by ShapeGeometry. This GUARANTEES the V-cut
+    // reads as real cloth shape from any angle (ShapeGeometry handles the
+    // concave notch correctly). Flutter is carried by whole-mesh sway + a
+    // per-vertex wave (ShapeGeometry exposes its outline vertices to move).
+    const BAN_W = 2.4, BAN_H = 4.2;     // BIG so it reads across the village
+    const hw = BAN_W / 2;
+    const shape = new THREE.Shape();
+    shape.moveTo(-hw, 0);
+    shape.lineTo(hw, 0);
+    shape.lineTo(hw, -BAN_H);
+    // swallowtail: cut a V up into the bottom, leaving two tails
+    shape.lineTo(hw * 0.30, -BAN_H + BAN_H * 0.22);
+    shape.lineTo(0, -BAN_H + BAN_H * 0.34);
+    shape.lineTo(-hw * 0.30, -BAN_H + BAN_H * 0.22);
+    shape.lineTo(-hw, -BAN_H);
+    const waveGeo = new THREE.ShapeGeometry(shape, 1);
+    // ShapeGeometry UVs are in shape units; normalize to 0..1 across the banner
+    // bounding box so the canvas (field/charge/fringe) maps correctly.
+    {
+      const a = waveGeo.attributes.uv;
+      for (let i = 0; i < a.count; i++) {
+        const ux = a.getX(i);                 // -hw..hw
+        const uy = a.getY(i);                  // -BAN_H..0
+        a.setXY(i, (ux + hw) / BAN_W, (uy + BAN_H) / BAN_H);
+      }
+      a.needsUpdate = true;
+    }
     const flagMat = new THREE.MeshLambertMaterial({
-      color: b.color, side: THREE.DoubleSide,
+      map: tex, side: THREE.DoubleSide, transparent: true, alphaTest: 0.30,
     });
     flagMat.fog = true;
-    const SEGMENTS = 4;
-    const flagParts = [];
-    for (let s = 0; s < SEGMENTS; s++) {
-      const seg = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.5, 1.4), flagMat,
-      );
-      seg.position.set(0.3 + s * 0.5, 5.0, 0);
-      seg.castShadow = false;
-      bg.add(seg);
-      flagParts.push(seg);
-      meshCount++;
-    }
+    const flag = new THREE.Mesh(waveGeo, flagMat);
+    // hang from the crossarm: top edge at the arm (y=7.4), +X off the pole.
+    flag.position.set(1.7, 7.4, 0);
+    flag.castShadow = false;
+    bg.add(flag);
+    meshCount++;
+    // cache resting vertex positions for the wave animation
+    const basePos = waveGeo.attributes.position.array.slice();
 
     group.add(bg);
-    banners.push({ parts: flagParts, seed: b.x * 0.7 + b.z * 0.3 });
+    banners.push({
+      flag, basePos, seed: spot.x * 0.7 + spot.z * 0.3, armY: 7.4, banH: BAN_H,
+    });
   }
 
-  // Flag wave: per-segment skew wobble on a travelling sine (a touch stronger).
+  // makeSwallowtailGeo placeholder removed — the banner uses a THREE.Shape +
+  // ShapeGeometry above (correct, robust concave-notch triangulation).
+
+  // Banner flutter: wave the banner's vertices on a travelling sine. The top
+  // row (pinned to the crossarm) barely moves; amplitude grows toward the free
+  // bottom edge so it reads as cloth rippling in a breeze.
   updateables.push((dt, t) => {
     for (const b of banners) {
-      for (let i = 0; i < b.parts.length; i++) {
-        const phase = t * 3.2 - i * 0.9 + b.seed;
-        b.parts[i].rotation.z = 0.16 * Math.sin(phase);
-        b.parts[i].rotation.y = 0.12 * Math.sin(phase * 0.7 + i);
+      const geo = b.flag.geometry;
+      const pos = geo.attributes.position;
+      const arr = pos.array;
+      const count = pos.count;
+      const banH = b.banH;
+      for (let i = 0; i < count; i++) {
+        const i3 = i * 3;
+        const y = b.basePos[i3 + 1];
+        // f: 0 at top (pinned, y=0) → 1 at bottom (free, y=-banH)
+        const f = Math.min(1, Math.max(0, -y / banH));
+        const phase = t * 2.8 + f * 5.0 + b.seed;
+        const waveZ = Math.sin(phase) * 0.28 * f * f;
+        const waveX = Math.sin(phase * 0.9 + 0.6) * 0.16 * f;
+        const sag = f * f * 0.14;
+        arr[i3] = b.basePos[i3] + waveX;
+        arr[i3 + 1] = b.basePos[i3 + 1] - sag;
+        arr[i3 + 2] = b.basePos[i3 + 2] + waveZ;
       }
+      pos.needsUpdate = true;
+      b.flag.rotation.y = Math.sin(t * 1.1 + b.seed) * 0.16;
+      b.flag.rotation.z = Math.sin(t * 0.9 + b.seed) * 0.05;
     }
   });
 
@@ -455,7 +611,6 @@ export function create(scene) {
     meshCount++;
   }
 
-  // =========================================================================
   scene.add(group);
 
   // --- the update loop -----------------------------------------------------

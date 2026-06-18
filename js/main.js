@@ -72,8 +72,11 @@ function boot() {
   // --- Enrichment effects (parallel-agent team: sky, atmosphere, wildlife) ---
   // On software WebGL (SwiftShader), skip the animated extras (animals, torches,
   // smoke) — they cost many meshes + lights per frame. Keep the sky (cheap).
+  // ?allfx (=1) forces ALL effects even in software mode — a debug/preview toggle
+  // so the art team (and the manager) can screenshot & judge the wildlife/flags.
+  const allfx = new URLSearchParams(location.search).get('allfx') === '1' || location.hash.includes('allfx');
   const effects = [];
-  const fxMakers = isSoftware ? [createSky] : [createSky, createAtmosphere, createWildlife];
+  const fxMakers = (isSoftware && !allfx) ? [createSky] : [createSky, createAtmosphere, createWildlife];
   for (const make of fxMakers) {
     try {
       const e = make(scene);

@@ -71,18 +71,18 @@ export const PROJECTS = [
     tech: ['Next.js', 'Express', 'Prisma', 'PostgreSQL', 'Docker', 'Capacitor'],
   },
   {
-    id: 'bitig',
-    name: 'Bitig',
-    tagline: L('Otonom İçerik Platformu', 'Autonomous Content Platform'),
-    url: 'bitig.info',
-    metric: L('4 AI ajanı · tam otomatik üretim hattı', '4 AI agents · fully automated production line'),
+    id: 'sticraft',
+    name: 'Sticraft',
+    tagline: L('AI Bardak Wrap Tasarım Platformu', 'AI Tumbler-Wrap Design Platform'),
+    url: 'sticraft.com',
+    metric: L('Etsy satıcıları için SaaS · Three.js ile 3D önizleme', 'SaaS for Etsy sellers · 3D preview with Three.js'),
     points: [
-      L('4 AI ajanı (Araştırmacı, Yazar, Görsel, Editör) her 6 saatte otomatik makale üretir', 'Four AI agents (Researcher, Writer, Image, Editor) generate articles automatically every 6 hours'),
-      L('5 kategori: Teknoloji, Bilim, Psikoloji, Uzay, İnternet', '5 categories: Technology, Science, Psychology, Space, Internet'),
-      L('Astro.js + Supabase · PM2 + Docker + Nginx sunucu yönetimi', 'Astro.js + Supabase · PM2 + Docker + Nginx server management'),
-      L('IndexNow SEO · pHash görsel tekrar kontrolü · WebP dönüştürme', 'IndexNow SEO · pHash image-dedup · WebP conversion'),
+      L('Etsy satıcıları için AI destekli bardak wrap (tumbler wrap) tasarım platformu (SaaS)', 'An AI-powered tumbler-wrap design platform (SaaS) for Etsy sellers'),
+      L('Three.js ile gerçek zamanlı 3D önizleme + Konva ile katmanlı düzenleme', 'Real-time 3D preview with Three.js + layered editing with Konva'),
+      L('Stripe ile abonelik/ödeme, hazır şablonlar ve otomatik çıktı üretimi', 'Stripe subscriptions/payments, ready-made templates and automated output'),
+      L('React + Tailwind arayüzü · tasarımcıya gerek kalmadan satılabilir ürün oluşturma', 'React + Tailwind UI · create sellable products without needing a designer'),
     ],
-    tech: ['Astro', 'Supabase', 'Docker', 'Nginx', 'PM2'],
+    tech: ['React', 'Three.js', 'Konva', 'Stripe', 'Tailwind'],
   },
   {
     id: 'freeweb',
@@ -127,7 +127,6 @@ export const OPENSOURCE = [
 // --- In-development (the Workshop) -------------------------------------------
 export const INDEV = [
   { name: 'Agentra', desc: L('400K+ Trendyol satıcısı için AI fiyat takibi & otomatik fiyatlama (Gemma 4 31B)', 'AI price tracking & dynamic repricing for 400K+ Trendyol sellers (Gemma 4 31B)'), tech: 'FastAPI · React · 1129 test' },
-  { name: 'Sticraft', desc: L('Etsy satıcıları için AI bardak wrap tasarım platformu (SaaS). 3D önizleme Three.js + Stripe', 'AI tumbler-wrap design platform (SaaS) for Etsy sellers. 3D preview with Three.js + Stripe'), tech: 'Three.js · Konva · Stripe' },
   { name: 'Fein', desc: L('13 aşamalı tam otomatik YouTube Shorts üretim hattı', 'A 13-stage fully automated YouTube Shorts production line'), tech: 'FastAPI · PostgreSQL job kuyruğu' },
   { name: 'Loop (Sleep Mode)', desc: L('Gece boyu otonom çalışan AI kodlama ajanı. 10 aşamalı pipeline, 5 paralel alt-ajan', 'An autonomous AI coding agent that runs overnight. 10-stage pipeline, 5 parallel sub-agents'), tech: 'OpenCode CLI · Ralph Loop' },
   { name: 'Lexi', desc: L('12 kategoride deterministik SEO/GEO/AEO denetim motoru', 'A deterministic SEO/GEO/AEO audit engine across 12 categories'), tech: 'Effect · Hono · 554+ kaynak dosya' },
