@@ -3,14 +3,17 @@
 //  Additive effect module: low-poly voxel animals that make the village feel
 //  alive. Everything animates in update(dt, t). No new lights, no Clock.
 //
+//  CONTRACT: create(scene) -> { group, update(dt, t) }.
+//  Loads in HARDWARE-WebGL mode only. r184-safe.
+//
 //  Animals (modest counts, shared geometry/material per type):
-//    - ~6 sheep   : flock wandering the SE meadow corner (around +44, +44)
+//    - ~6 sheep   : fluffier (4 wool blobs), graze as a flock (SE meadow +44,+44)
 //    - ~4 chickens: pecking near tavern/houses (around +24, +22)
-//    - 1 dog      : trotting a loose loop near the keep (around  0, -24)
-//    - ~6 birds   : circling high overhead (y ~ 30-45), flapping V shapes
+//    - 1 dog      : trotting a loose loop near the keep (0, -24), wags tail
+//    - ~6 birds   : circling high overhead (y ~ 30-45), flapping V wings
 //
 //  All kept inside the palisade (|x|,|z| < 56), ground at y=0. Each animal
-//  mesh casts a shadow so it lands on the grass. r184-safe.
+//  mesh casts a shadow so it lands on the grass.
 // =============================================================================
 
 import * as THREE from 'three';
@@ -28,6 +31,9 @@ export function create(scene) {
   const sheepHeadGeo = new THREE.BoxGeometry(0.4, 0.45, 0.4);
   const legGeo       = new THREE.BoxGeometry(0.14, 0.4, 0.14);
   const woolGeo      = new THREE.BoxGeometry(1.0, 0.25, 0.55);
+  // Extra wool blob geometries for a fluffier sheep.
+  const woolBlobGeo  = new THREE.BoxGeometry(0.5, 0.45, 0.5);
+  const woolTopGeo   = new THREE.BoxGeometry(0.9, 0.3, 0.5);
 
   const chickenBodyGeo = new THREE.BoxGeometry(0.3, 0.3, 0.4);
   const chickenHeadGeo = new THREE.BoxGeometry(0.2, 0.22, 0.2);
@@ -38,9 +44,13 @@ export function create(scene) {
   const dogHeadGeo = new THREE.BoxGeometry(0.4, 0.4, 0.4);
   const dogLegGeo  = new THREE.BoxGeometry(0.13, 0.35, 0.13);
   const tailGeo    = new THREE.BoxGeometry(0.12, 0.12, 0.3);
+  const dogEarGeo  = new THREE.BoxGeometry(0.1, 0.18, 0.08);
 
   // Birds: two angled boxes forming a V (the wings).
   const wingGeo = new THREE.BoxGeometry(0.7, 0.05, 0.18);
+
+  // A slightly warmer wool color than MAT.daub so sheep read fluffy/cream.
+  const woolMat = new THREE.MeshLambertMaterial({ color: 0xefe9da });
 
   // ---------------------------------------------------------------------------
   //  Wander helper — a tiny finite-state wanderer that drifts, pauses, and
@@ -50,14 +60,10 @@ export function create(scene) {
     return {
       homeX, homeZ, radius,
       speed,
-      // current heading
       dir: Math.random() * Math.PI * 2,
-      // time until next decision
       timer: Math.random() * 2,
-      // paused (not moving) until this runs out
       pause: 0,
       pauseChance,
-      // facing yaw, smoothed
       yaw: Math.random() * Math.PI * 2,
       update(dt) {
         this.timer -= dt;
@@ -67,7 +73,6 @@ export function create(scene) {
         }
         if (this.timer <= 0) {
           this.timer = 1.2 + Math.random() * 2.5;
-          // occasionally pause to graze/peck
           if (Math.random() < this.pauseChance) {
             this.pause = 0.8 + Math.random() * 2.0;
             return 0;
@@ -76,7 +81,6 @@ export function create(scene) {
         }
         return this.speed * dt;           // distance to travel this frame
       },
-      // steer heading: blend toward a vector pointing home when far out
       steer(x, z) {
         const dx = this.homeX - x;
         const dz = this.homeZ - z;
@@ -85,7 +89,6 @@ export function create(scene) {
         if (dist > this.radius) {
           targetDir = Math.atan2(dx, dz); // head back toward home center
         }
-        // smooth-turn current yaw toward targetDir
         let diff = targetDir - this.yaw;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
@@ -96,18 +99,31 @@ export function create(scene) {
   }
 
   // ---------------------------------------------------------------------------
-  //  SHEEP  (flock of 6 in the SE meadow corner)
+  //  SHEEP  (flock of 6 in the SE meadow corner) — fluffier: 4 wool blobs
   // ---------------------------------------------------------------------------
   function makeSheep(x, z) {
     const g = new THREE.Group();
-    // body (white/daub woolly)
-    const body = new THREE.Mesh(sheepBodyGeo, MAT.daub);
+    // Body + a warmer cream wool layer on top.
+    const body = new THREE.Mesh(sheepBodyGeo, woolMat);
     body.position.y = 0.55;
     g.add(body);
-    // subtle wool bob on top
-    const wool = new THREE.Mesh(woolGeo, MAT.daub);
-    wool.position.set(0, 1.0, 0);
-    g.add(wool);
+    // Wool "shoulders" on top (fluffy crown).
+    const woolTop = new THREE.Mesh(woolTopGeo, woolMat);
+    woolTop.position.set(0, 1.02, 0);
+    g.add(woolTop);
+    // Three extra wool blobs clustered on the back for a fluffy cloud look.
+    const woolBlobs = [];
+    const blobDefs = [
+      [-0.32, 0.95, 0.05],
+      [0.32, 0.95, -0.05],
+      [0.0, 0.98, -0.22],
+    ];
+    for (const [bx, by, bz] of blobDefs) {
+      const b = new THREE.Mesh(woolBlobGeo, woolMat);
+      b.position.set(bx, by, bz);
+      g.add(b);
+      woolBlobs.push({ mesh: b, baseY: by, phase: Math.random() * Math.PI * 2 });
+    }
     // dark head
     const head = new THREE.Mesh(sheepHeadGeo, MAT.stoneDark);
     head.position.set(0, 0.62, 0.5);
@@ -123,7 +139,7 @@ export function create(scene) {
     g.traverse((o) => { if (o.isMesh) { o.castShadow = true; } });
     g.position.set(x, 0, z);
 
-    const wander = makeWander(x, z, 7, 0.9, 0.25);
+    const wander = makeWander(x, z, 7, 0.9, 0.28);
     let phase = Math.random() * Math.PI * 2;
 
     animals.push({
@@ -134,10 +150,13 @@ export function create(scene) {
         g.position.x += Math.sin(yaw) * step;
         g.position.z += Math.cos(yaw) * step;
         g.rotation.y = yaw;
-        // gentle wool bob + leg shuffle while moving
         phase += dt * 6;
         const moving = step > 0 ? 1 : 0;
-        wool.position.y = 1.0 + Math.sin(phase) * 0.03;
+        // Crown + blobs bob gently (fluffy wobble); legs shuffle while moving.
+        woolTop.position.y = 1.02 + Math.sin(phase) * 0.04;
+        for (const b of woolBlobs) {
+          b.mesh.position.y = b.baseY + Math.sin(phase + b.phase) * 0.04;
+        }
         for (let i = 0; i < legs.length; i++) {
           legs[i].position.y = 0.2 + (moving ? Math.sin(phase + i * 1.6) * 0.04 : 0);
         }
@@ -171,7 +190,7 @@ export function create(scene) {
     g.traverse((o) => { if (o.isMesh) { o.castShadow = true; } });
     g.position.set(x, 0, z);
 
-    const wander = makeWander(x, z, 5, 1.6, 0.4); // chickens scurry & peck a lot
+    const wander = makeWander(x, z, 5, 1.6, 0.4);
     let phase = Math.random() * Math.PI * 2;
     let peakTimer = Math.random() * 1.5;
 
@@ -205,7 +224,8 @@ export function create(scene) {
   }
 
   // ---------------------------------------------------------------------------
-  //  DOG  (1 near the keep, around 0, -24, trotting a loose loop + tail wag)
+  //  DOG  (1 near the keep, around 0, -24, trotting a loose loop + tail wag
+  //       + perky ears)
   // ---------------------------------------------------------------------------
   function makeDog(x, z) {
     const g = new THREE.Group();
@@ -215,6 +235,13 @@ export function create(scene) {
     const head = new THREE.Mesh(dogHeadGeo, MAT.woodLite);
     head.position.set(0, 0.5, 0.45);
     g.add(head);
+    // Two ears that perk/twitch.
+    const earL = new THREE.Mesh(dogEarGeo, MAT.timber);
+    earL.position.set(-0.14, 0.66, 0.42);
+    g.add(earL);
+    const earR = new THREE.Mesh(dogEarGeo, MAT.timber);
+    earR.position.set(0.14, 0.66, 0.42);
+    g.add(earR);
     const legPositions = [[-0.3, 0.15], [0.3, 0.15], [-0.3, -0.15], [0.3, -0.15]];
     const legs = legPositions.map(([lx, lz]) => {
       const leg = new THREE.Mesh(dogLegGeo, MAT.timber);
@@ -228,7 +255,7 @@ export function create(scene) {
     g.traverse((o) => { if (o.isMesh) { o.castShadow = true; } });
     g.position.set(x, 0, z);
 
-    const wander = makeWander(x, z, 9, 2.4, 0.05); // trots, rarely stops
+    const wander = makeWander(x, z, 9, 2.4, 0.05);
     let phase = Math.random() * Math.PI * 2;
 
     animals.push({
@@ -244,9 +271,12 @@ export function create(scene) {
         for (let i = 0; i < legs.length; i++) {
           legs[i].position.y = 0.18 + Math.sin(phase + (i % 2) * Math.PI) * 0.05;
         }
-        // tail wag — always, faster than the trot
-        tail.rotation.y = Math.sin(t * 14) * 0.6;
-        tail.rotation.x = -0.3 + Math.sin(t * 14) * 0.1;
+        // tail wag — always, faster than the trot, wider sweep.
+        tail.rotation.y = Math.sin(t * 14) * 0.7;
+        tail.rotation.x = -0.3 + Math.sin(t * 14) * 0.12;
+        // ears twitch occasionally.
+        earL.rotation.z = -0.2 + Math.sin(t * 9) * 0.08;
+        earR.rotation.z = 0.2 - Math.sin(t * 9 + 0.5) * 0.08;
       },
     });
   }
@@ -279,8 +309,8 @@ export function create(scene) {
         );
         // face direction of travel (tangent)
         g.rotation.y = -ang + Math.PI / 2;
-        // flap: oscillate the V angle
-        const flap = Math.sin(t * 7 + phaseOffset) * 0.5;
+        // flap: oscillate the V angle (wing-angle oscillation)
+        const flap = Math.sin(t * 7 + phaseOffset) * 0.6;
         wingL.rotation.z = 0.2 + flap;
         wingR.rotation.z = -0.2 - flap;
       },
