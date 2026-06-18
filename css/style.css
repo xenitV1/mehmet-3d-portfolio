@@ -101,6 +101,22 @@ html, body {
 
 canvas { display: block; position: fixed; inset: 0; z-index: 0; }
 
+/* Scene vignette — frames the live 3D world like the edge of an illuminated
+   page. Soft darkening + faint inner gold keyline at the very border. Sits
+   ABOVE the canvas but BELOW the HUD and overlays; pointer-events:none so it
+   never blocks input. Pure CSS → zero cost. */
+#scene-vignette {
+  position: fixed; inset: 0; z-index: 5;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 130% 105% at 50% 46%,
+      transparent 58%,
+      rgba(20,12,4,0.20) 82%,
+      rgba(12,7,2,0.46) 100%);
+  box-shadow: inset 0 0 0 1px rgba(200,152,58,0.18);
+  mix-blend-mode: multiply;
+}
+
 ::selection { background: var(--gold-bright); color: #2a1c0a; }
 
 /* Visible focus everywhere — AA requirement & a codex gold-ring motif. */
@@ -338,6 +354,94 @@ kbd {
   line-height: 1.5;
 }
 
+/* Skip link — keyboard users jump straight to the enter action. */
+.skip-link {
+  position: fixed; top: -60px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  font-family: var(--ff-inscript);
+  font-size: var(--step--1);
+  background: var(--ink);
+  color: var(--gold-leaf);
+  border: 1px solid var(--gold-deep);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-m);
+  text-decoration: none;
+  transition: top var(--dur-fast) var(--ease-out);
+}
+.skip-link:focus { top: var(--space-3); }
+
+/* Intro primary + secondary actions sit side by side. */
+.intro-actions {
+  display: flex; gap: var(--space-3);
+  justify-content: center; align-items: center;
+  flex-wrap: wrap;
+  margin: 0 0 var(--space-2);
+}
+/* Ghost / secondary button — outlined, parchment-tone, lower visual weight
+   than the primary gilded plaque so the CTA hierarchy stays clear. */
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--gold-deep);
+  box-shadow: none;
+  font-size: var(--step-0);
+  padding: var(--space-2) var(--space-5);
+}
+.btn-ghost::after { display: none; }
+.btn-ghost:hover {
+  background: rgba(200,152,58,.14);
+  color: var(--ink);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(120,80,20,.18);
+}
+.btn-ghost:active { transform: translateY(0); box-shadow: none; }
+
+/* Exploration progress bar shown on the pause screen. */
+.intro-progress { margin: 0 0 var(--space-4); }
+.intro-progress-bar {
+  height: 8px; width: 260px; max-width: 70vw;
+  margin: 0 auto var(--space-2);
+  background: rgba(46,29,12,.18);
+  border: 1px solid var(--gold-line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.intro-progress-bar span {
+  display: block; height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+  border-radius: 999px;
+  transition: width var(--dur-slow) var(--ease-out);
+}
+.intro-progress-text {
+  margin: 0;
+  font-family: var(--ff-mono);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  text-align: center;
+  letter-spacing: .04em;
+}
+
+/* Shared close button for full overlays (guide). Wax-seal motif like the
+   panel close, smaller. */
+.overlay-close {
+  position: absolute;
+  top: 14px; right: 16px;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--wax-bright), var(--wax) 70%);
+  color: rgba(255,235,210,.92);
+  border: 1px solid #5a1f1a;
+  font-size: 14px; font-weight: 700; line-height: 1;
+  cursor: pointer;
+  display: grid; place-items: center;
+  z-index: 3;
+  box-shadow: 0 3px 8px rgba(40,10,6,.5), inset 0 1px 2px rgba(255,180,160,.35);
+  transition: transform var(--dur-fast) var(--ease-spring), filter var(--dur-fast) var(--ease-out);
+}
+.overlay-close:hover { transform: scale(1.08) rotate(-4deg); filter: brightness(1.1); }
+.overlay-close:active { transform: scale(.96); }
+
 /* ---------- Fatal / WebGL-error fallback --------------------------------- */
 .fatal-fix { text-align: left; font-size: var(--step--1); line-height: 1.6; margin: var(--space-3) 0; }
 .fatal-fix ul { padding-left: var(--space-5); margin: var(--space-2) 0; }
@@ -397,10 +501,44 @@ kbd {
   flex: none;
 }
 
-/* Minimap — framed like a vellum map under glass */
-#minimap {
+/* Top-right cluster: minimap stacked above the icon + lang buttons. */
+.hud-right {
   position: absolute;
   top: var(--space-3); right: var(--space-3);
+  display: flex; flex-direction: column;
+  align-items: flex-end; gap: var(--space-2);
+}
+.hud-right-buttons {
+  display: flex; gap: var(--space-2);
+  align-items: center;
+}
+/* Square icon button (guide) matching the lang coin's weight. */
+.hud-icon-btn {
+  font-family: var(--ff-mono);
+  font-size: var(--step-0);
+  line-height: 1;
+  cursor: pointer;
+  width: 32px; height: 32px;
+  display: grid; place-items: center;
+  background: var(--hud-bg);
+  color: var(--gold-leaf);
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius-s);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  box-shadow: var(--shadow-soft);
+  pointer-events: auto;
+  transition: transform var(--dur-fast) var(--ease-spring),
+              background var(--dur-fast) var(--ease-out);
+}
+.hud-icon-btn:hover {
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+  color: #2a1c0a;
+  transform: translateY(-1px);
+}
+
+/* Minimap — framed like a vellum map under glass */
+#minimap {
   border: 1px solid var(--gold-deep);
   border-radius: var(--radius-m);
   box-shadow:
@@ -409,7 +547,18 @@ kbd {
     inset 0 0 0 4px var(--gold-line);
   background: rgba(20,14,6,.6);
   display: block;
+  pointer-events: auto;
 }
+
+/* Exploration progress chip — bottom-right, a small "seen / total" tally. */
+.explore-chip {
+  bottom: var(--space-3); right: var(--space-3);
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-leaf);
+  display: none;            /* shown once js adds .active */
+}
+.explore-chip.active { display: block; }
+.explore-chip.complete { color: var(--gold-bright); }
 
 /* Crosshair — a quill-nib dot in a gold ring; subtle pulse */
 #crosshair {
@@ -795,10 +944,9 @@ table.rows tr:nth-child(even) td { background: rgba(46,29,12,.045); }
   transform: translateY(-1px);
 }
 .lang-btn:active { transform: translateY(1px); }
-/* HUD variant — translucent over the scene, beside the minimap. */
+/* HUD variant — translucent coin over the scene (sits in the top-right cluster). */
 .hud-lang {
-  top: var(--space-3);
-  right: calc(160px + var(--space-3) + var(--space-3)); /* beside the 160px minimap + frame */
+  position: static;          /* flows inside .hud-right-buttons */
   background: var(--hud-bg);
   color: var(--gold-leaf);
   border-color: var(--gold-line);
@@ -809,6 +957,161 @@ table.rows tr:nth-child(even) td { background: rgba(46,29,12,.045); }
   background: linear-gradient(180deg, var(--gold-bright), var(--gold));
   color: #2a1c0a;
 }
+
+/* ============================================================
+   GUIDE / VILLAGE MAP — an index of every place
+   ============================================================ */
+.guide-card {
+  width: min(880px, 94vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) transparent;
+  padding: var(--space-6);
+  text-align: left;
+}
+.guide-card::-webkit-scrollbar { width: 10px; }
+.guide-card::-webkit-scrollbar-thumb {
+  background: var(--gold); border-radius: 6px;
+  border: 3px solid transparent; background-clip: content-box;
+}
+.guide-header { margin-bottom: var(--space-4); padding-right: 48px; }
+.guide-header h2 {
+  margin: 0 0 var(--space-1);
+  font-family: var(--ff-inscript);
+  font-weight: 600;
+  font-size: var(--step-3);
+  letter-spacing: .04em;
+  color: var(--ink);
+}
+.guide-sub {
+  margin: 0 0 var(--space-4);
+  font-family: var(--ff-display);
+  font-style: italic;
+  font-size: var(--step-1);
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+.guide-progress-row {
+  display: flex; align-items: center; gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.guide-progress-bar {
+  flex: 1 1 160px;
+  height: 7px;
+  background: rgba(46,29,12,.18);
+  border: 1px solid var(--gold-line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.guide-progress-bar span {
+  display: block; height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+  border-radius: 999px;
+  transition: width var(--dur-slow) var(--ease-out);
+}
+.guide-progress-text {
+  font-family: var(--ff-mono);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.guide-progress-text b { color: var(--gold-deep); }
+
+/* The grid of place cards. */
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-3);
+}
+.guide-item {
+  position: relative;
+  display: flex; flex-direction: column; gap: var(--space-1);
+  text-align: left;
+  cursor: pointer;
+  background: rgba(46,29,12,.05);
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius-m);
+  padding: var(--space-3);
+  font-family: var(--ff-serif);
+  color: var(--ink);
+  transition: transform var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              background var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out);
+}
+.guide-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+  background: rgba(200,152,58,.10);
+  box-shadow: var(--shadow-gold);
+}
+.guide-item:focus-visible { border-color: var(--gold-bright); }
+.guide-item-head {
+  display: flex; align-items: center; gap: var(--space-2);
+}
+.guide-item-icon { font-size: 26px; line-height: 1; flex: none; }
+.guide-item-name {
+  font-family: var(--ff-display);
+  font-weight: 700;
+  font-size: var(--step-1);
+  color: var(--ink);
+  line-height: 1.15;
+}
+.guide-item-sub {
+  font-size: var(--step--1);
+  font-style: italic;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+/* Visited state: a stamped "seen" mark + muted accent. */
+.guide-item.visited {
+  border-color: rgba(200,152,58,.55);
+  background: rgba(200,152,58,.07);
+}
+.guide-item.visited::after {
+  content: "";
+  position: absolute; top: 8px; right: 10px;
+  width: 14px; height: 14px;
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold-deep));
+  -webkit-mask: var(--check-svg) center / contain no-repeat;
+  mask: var(--check-svg) center / contain no-repeat;
+}
+.guide-item-cta {
+  margin-top: auto;
+  font-family: var(--ff-mono);
+  font-size: .72rem;
+  letter-spacing: .04em;
+  color: var(--gold-deep);
+  text-transform: uppercase;
+}
+.guide-item.visited .guide-item-cta { color: var(--ink-faint); }
+
+.guide-footer {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--gold-line);
+}
+.guide-footer h3 {
+  margin: 0 0 var(--space-1);
+  font-family: var(--ff-inscript);
+  font-weight: 600;
+  font-size: var(--step--1);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+.guide-contact-cta {
+  margin: 0 0 var(--space-3);
+  font-family: var(--ff-display);
+  font-style: italic;
+  font-size: var(--step-1);
+  color: var(--ink-soft);
+}
+.guide-footer .links { margin-top: 0; padding-top: 0; border-top: none; }
+
+/* Check-mark SVG used as the visited badge mask (data URI token). */
+:root { --check-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E"); }
 
 /* ============================================================
    Reduced motion — strip every animation, keep static states
@@ -836,5 +1139,10 @@ table.rows tr:nth-child(even) td { background: rgba(46,29,12,.045); }
   #location { font-size: var(--step-0); }
   .controls-grid { grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); }
   #minimap { width: 120px; height: 120px; }
-  .hud-lang { right: calc(120px + var(--space-4)); }
+  .guide-card { padding: var(--space-5) var(--space-4); }
+  .guide-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .explore-chip { bottom: var(--space-3); right: var(--space-3); }
+  /* On very small screens the bottom-left controls hint and the tip can
+     collide; let the tip move up a touch and shrink. */
+  #tip { max-width: 80vw; }
 }

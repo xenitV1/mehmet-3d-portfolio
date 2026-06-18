@@ -154,9 +154,78 @@ export function createWorld(scene, opts = {}) {
   buildGrassTufts(scene, MAT, rnd);
   buildRocks(scene, MAT, rnd);
 
+  // --- Keep beacon: the SIGNATURE detail. A soft gold glow hovering above the
+  //     Master Builder's Keep (the tallest building, dead-center of the village
+  //     story). It is the gravitational anchor visible from anywhere — the
+  //     "come find me, I am Mehmet" light. One sprite, no light, no per-frame
+  //     alloc; safe in software WebGL. Pulsing handled via material.opacity in
+  //     the returned update so the loop can tick it.
+  const beacon = buildKeepBeacon();
+  scene.add(beacon.group);
+
   // ground height is flat — player locked to eyeHeight over y=0
   const getGroundHeight = () => 0;
-  return { getGroundHeight, sun };
+  return { getGroundHeight, sun, beacon };
+}
+
+// A glowing gold orb + soft halo above the Keep. Cheap (2 sprites), no light,
+// fog=false so it stays visible through the golden-hour haze. The returned
+// { group, update } lets the loop pulse it gently.
+function buildKeepBeacon() {
+  const group = new THREE.Group();
+  group.name = 'keep-beacon';
+
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 128;
+  const ctx = cv.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0.0, 'rgba(255,244,200,1.0)');
+  g.addColorStop(0.3, 'rgba(248,214,140,0.85)');
+  g.addColorStop(0.7, 'rgba(232,184,75,0.25)');
+  g.addColorStop(1.0, 'rgba(232,184,75,0.0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+
+  // Keep sits at [0,-34]; its finial spire tops near y≈13.8. Hover the beacon
+  // a touch above the ridge so it crowns the silhouette.
+  const BEACON_X = 0, BEACON_Y = 15.5, BEACON_Z = -34;
+
+  const coreMat = new THREE.SpriteMaterial({
+    map: tex, transparent: true, opacity: 0.9,
+    depthWrite: false, depthTest: false, fog: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const core = new THREE.Sprite(coreMat);
+  core.scale.set(3.2, 3.2, 1);
+  core.position.set(BEACON_X, BEACON_Y, BEACON_Z);
+  core.renderOrder = 999;   // draw atop the scene (it is an always-on guide light)
+  group.add(core);
+
+  const haloMat = new THREE.SpriteMaterial({
+    map: tex, transparent: true, opacity: 0.32,
+    depthWrite: false, depthTest: false, fog: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const halo = new THREE.Sprite(haloMat);
+  halo.scale.set(9, 9, 1);
+  halo.position.set(BEACON_X, BEACON_Y, BEACON_Z);
+  halo.renderOrder = 998;
+  group.add(halo);
+
+  let phase = 0;
+  function update(dt) {
+    if (!dt) return;
+    phase += dt;
+    const p = 1 + Math.sin(phase * 1.3) * 0.10;       // gentle breathing scale
+    core.scale.set(3.2 * p, 3.2 * p, 1);
+    coreMat.opacity = 0.82 + Math.sin(phase * 1.3) * 0.12;
+    halo.scale.set(9 * (1 + Math.sin(phase * 0.9) * 0.06), 9 * (1 + Math.sin(phase * 0.9) * 0.06), 1);
+    haloMat.opacity = 0.26 + Math.sin(phase * 1.3 + 0.6) * 0.08;
+  }
+
+  return { group, update };
 }
 
 // =============================================================================

@@ -5,7 +5,7 @@
 
 import * as THREE from 'three';
 import { PLAYER } from './config.js';
-import { START } from './data/village.js';
+import { START, BUILDINGS, NPCS } from './data/village.js';
 import { reset, colliders, triggers } from './engine/registry.js';
 import { createWorld } from './engine/world.js';
 import { assembleVillage } from './props/buildings.js';
@@ -61,7 +61,7 @@ function boot() {
 
   // --- Build the world -------------------------------------------------------
   reset();                       // clear any colliders/triggers from a hot reload
-  createWorld(scene, { shadowMapSize: isSoftware ? 1024 : 2048 });
+  const world = createWorld(scene, { shadowMapSize: isSoftware ? 1024 : 2048 });
   assembleVillage(scene);
   const npcs = createNPCs(scene);
 
@@ -80,13 +80,71 @@ function boot() {
       if (e && e.update) effects.push(e.update);
     } catch (err) { console.error('Effect init failed:', err); }
   }
+  // The Keep beacon ticks every frame in both software + hardware modes (one
+  // sprite opacity update — essentially free).
+  if (world && world.beacon && world.beacon.update) effects.push(world.beacon.update);
 
   // --- UI wiring -------------------------------------------------------------
   ui.init(() => player.controls.lock());
-  ui.showIntro();
 
-  player.controls.addEventListener('lock', () => ui.hideIntro());
-  player.controls.addEventListener('unlock', () => { if (!ui.isOpen()) ui.showIntro(); });
+  // Fast-travel from the Guide: teleport the player near a building/NPC and
+  // face it. Returns true if a known target was found.
+  // Resolves a place id → world XZ from the manifest, then sets the player a
+  // few units back from it along +Z of the target's facing, clamped inside the
+  // walls and out of any collider, and rotates the camera to look at it.
+  const _look = new THREE.Vector3();
+  function travelTo(id, p, npcList) {
+    let tx = null, tz = null;
+    const b = BUILDINGS.find((x) => x.id === id);
+    if (b) { tx = b.pos[0]; tz = b.pos[1]; }
+    else {
+      const n = NPCS.find((x) => x.id === id);
+      if (n) { tx = n.pos[0]; tz = n.pos[1]; }
+    }
+    if (tx == null) return false;
+
+    // Approach from the south (+Z) of the target so its +Z face (doors/signs)
+    // is toward the player. Step back ~6 units, clamp to walkable area, and
+    // nudge out of colliders if the chosen spot is blocked.
+    const standoff = 6.5;
+    let px = tx, pz = tz + standoff;
+    const lim = 56;
+    px = THREE.MathUtils.clamp(px, -lim, lim);
+    pz = THREE.MathUtils.clamp(pz, -lim, lim);
+    // If blocked, scan a small ring for a free spot.
+    if (p.blocked && p.blocked(px, pz)) {
+      for (let r = 2; r <= 10; r += 2) {
+        let found = false;
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 6) {
+          const cx = THREE.MathUtils.clamp(tx + Math.cos(a) * r, -lim, lim);
+          const cz = THREE.MathUtils.clamp(tz + Math.sin(a) * r, -lim, lim);
+          if (!p.blocked(cx, cz)) { px = cx; pz = cz; found = true; break; }
+        }
+        if (found) break;
+      }
+    }
+
+    camera.position.set(px, PLAYER.eyeHeight, pz);
+    // Face the target. PointerLockControls reads the camera quaternion each
+    // mousemove, so setting it directly here carries forward.
+    _look.set(tx, PLAYER.eyeHeight, tz);
+    camera.lookAt(_look);
+    return true;
+  }
+  ui.setTravel((id) => travelTo(id, player, npcs));
+
+  ui.showIntro();
+  ui.markStartScreen();
+
+  player.controls.addEventListener('lock', () => { ui.hideIntro(); ui.markStarted(); });
+  player.controls.addEventListener('unlock', () => {
+    // If a panel or the guide is open, the unlock was intentional (E opened a
+    // panel, or the guide was summoned) — don't yank the intro over them.
+    if (ui.isOpen() || ui.isGuideOpen()) return;
+    ui.showIntro();
+    // Reflect current exploration progress on the pause screen.
+    ui.markStarted();
+  });
 
   // Dev helper — inspect from the browser console (window.__Koy)
   globalThis.__Koy = { camera, player, npcs, scene, colliders, triggers };

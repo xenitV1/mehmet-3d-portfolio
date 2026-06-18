@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mehmet'in Köyü · 3D Portfolyo</title>
   <meta name="description" content="Mehmet Apaydın — Digital Product Developer & AI Integration Specialist. Explore a medieval voxel village where every building and NPC tells his story." />
+  <meta name="theme-color" content="#0c0a06" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Ctext%20y='14'%20font-size='14'%3E🏰%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -23,44 +25,70 @@
 <body>
   <!-- The WebGL canvas is appended here by main.js -->
 
-  <!-- ===================== INTRO / PAUSE OVERLAY ===================== -->
-  <div id="intro" class="overlay show">
+  <!-- A subtle vignette framing the live scene like the edge of a manuscript
+       page. Purely decorative (pointer-events:none). Sits above canvas, below
+       HUD/overlays. Drawn in CSS so it costs zero draw calls. -->
+  <div id="scene-vignette" aria-hidden="true"></div>
+
+  <!-- ===================== INTRO / PAUSE OVERLAY =====================
+       Doubles as the cold-open (first visit) and the pause screen (Esc after
+       entering). A data-state on #intro ("start" vs "paused") swaps the
+       primary CTA copy + shows exploration progress; ui.js manages it. -->
+  <div id="intro" class="overlay show" data-state="start" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <a href="#" id="skip-link" class="skip-link" data-i18n="skipToExplore">Skip to explore</a>
     <div class="card intro-card">
-      <button id="langToggle" class="lang-btn" title="Change language / Dil değiştir">EN</button>
-      <div class="crest">🏰</div>
+      <button id="langToggle" class="lang-btn" title="Change language / Dil değiştir" aria-label="Change language / Dil değiştir">EN</button>
+      <div class="crest" aria-hidden="true">🏰</div>
       <div class="crest-rule" aria-hidden="true"></div>
-      <h1 data-i18n="brand">Mehmet'in Köyü</h1>
+      <h1 id="intro-title" data-i18n="brand">Mehmet'in Köyü</h1>
       <p class="tagline" data-i18n="tagline"></p>
       <p class="byline" data-i18n-html="byline"></p>
-      <div class="controls-grid">
+      <div class="controls-grid" aria-label="Controls">
         <div><kbd>W A S D</kbd><span data-i18n="cWalk"></span></div>
         <div><kbd>Mouse</kbd><span data-i18n="cLook"></span></div>
         <div><kbd>Shift</kbd><span data-i18n="cRun"></span></div>
         <div><kbd>E</kbd><span data-i18n="cTalk"></span></div>
         <div><kbd>Esc</kbd><span data-i18n="cPause"></span></div>
       </div>
-      <button id="enterBtn" class="btn" data-i18n="enterBtn"></button>
+      <!-- Exploration progress (shown only in the paused state) -->
+      <div id="intro-progress" class="intro-progress" hidden>
+        <div class="intro-progress-bar"><span id="intro-progress-fill"></span></div>
+        <p id="intro-progress-text"></p>
+      </div>
+      <div class="intro-actions">
+        <button id="enterBtn" class="btn" data-i18n="enterBtn"></button>
+        <button id="guideBtn" class="btn btn-ghost" data-i18n="guideBtn"></button>
+      </div>
       <p class="hint" data-i18n-html="hint"></p>
     </div>
   </div>
 
   <!-- ===================== HUD ===================== -->
-  <div id="hud">
+  <div id="hud" aria-hidden="false">
     <div id="location" class="hud-box">Mehmet'in Köyü</div>
-    <canvas id="minimap" width="160" height="160"></canvas>
-    <button id="langToggleHud" class="lang-btn hud-lang" title="Change language / Dil değiştir">EN</button>
-    <div id="crosshair"></div>
+    <div class="hud-right">
+      <canvas id="minimap" width="160" height="160" aria-label="Village map" role="img"></canvas>
+      <div class="hud-right-buttons">
+        <button id="guideBtnHud" class="hud-icon-btn" title="Guide" data-i18n-title="guideTitle" aria-label="Open village guide">🗺️</button>
+        <button id="langToggleHud" class="lang-btn hud-lang" title="Change language / Dil değiştir" aria-label="Change language / Dil değiştir">EN</button>
+      </div>
+    </div>
+    <!-- Exploration progress chip -->
+    <div id="explore-chip" class="hud-box small explore-chip" title="" data-i18n-title="guideProgress">
+      <span id="explore-count">0</span>/<span id="explore-total">13</span>
+    </div>
+    <div id="crosshair" aria-hidden="true"></div>
     <div id="prompt" class="hud-box"></div>
     <div id="controls-hint" class="hud-box small" data-i18n-html="hudHint"></div>
     <div id="tip" class="hud-box small"></div>
   </div>
 
   <!-- ===================== WEBGL ERROR (fallback) ===================== -->
-  <div id="fatal" class="overlay">
+  <div id="fatal" class="overlay" role="dialog" aria-modal="true" aria-labelledby="fatal-title-id">
     <div class="card intro-card">
-      <div class="crest">⚠️</div>
+      <div class="crest" aria-hidden="true">⚠️</div>
       <div class="crest-rule" aria-hidden="true"></div>
-      <h1 data-i18n="fatalTitle"></h1>
+      <h1 id="fatal-title-id" data-i18n="fatalTitle"></h1>
       <p class="tagline" data-i18n="fatalTag"></p>
       <div class="fatal-fix">
         <p><b data-i18n="fatalChromeH"></b></p>
@@ -72,12 +100,37 @@
     </div>
   </div>
 
+  <!-- ===================== GUIDE / VILLAGE MAP ===================== -->
+  <!-- An index of every interactive place. Opens from the intro + HUD.
+       Clicking a stop closes the guide and fast-travels the player there
+       (pointer re-locks). Solves the "13 places, where do I go / what have
+       I seen" problem for recruiters scanning quickly. -->
+  <div id="guide" class="overlay" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="card guide-card">
+      <button id="guide-close" class="overlay-close" title="Close" data-i18n-title="close" aria-label="Close guide">✕</button>
+      <header class="guide-header">
+        <h2 id="guide-title" data-i18n="guideTitle"></h2>
+        <p class="guide-sub" data-i18n="guideSub"></p>
+        <div class="guide-progress-row">
+          <div class="guide-progress-bar"><span id="guide-progress-fill"></span></div>
+          <span class="guide-progress-text"><b id="guide-progress-count">0</b>/<span id="guide-progress-total">13</span> · <span data-i18n="guideProgress"></span></span>
+        </div>
+      </header>
+      <div id="guide-grid" class="guide-grid"></div>
+      <footer class="guide-footer">
+        <h3 data-i18n="contactTitle"></h3>
+        <p class="guide-contact-cta" data-i18n="contactCta"></p>
+        <div id="guide-contact" class="links"></div>
+      </footer>
+    </div>
+  </div>
+
   <!-- ===================== INFO PANEL ===================== -->
-  <div id="panel" class="overlay">
+  <div id="panel" class="overlay" role="dialog" aria-modal="true" aria-labelledby="panel-title">
     <div class="card panel-card">
-      <button id="panel-close" title="Kapat" data-i18n-title="close">✕</button>
+      <button id="panel-close" title="Kapat" data-i18n-title="close" aria-label="Close panel">✕</button>
       <div class="panel-head">
-        <div id="panel-icon"></div>
+        <div id="panel-icon" aria-hidden="true"></div>
         <div>
           <h2 id="panel-title"></h2>
           <p id="panel-sub"></p>
