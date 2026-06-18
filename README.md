@@ -1,119 +1,186 @@
-# 🏰 Mehmet'in Köyü — 3D Ortaçağ Portfolyo
+# 🏰 Mehmet'in Köyü · Mehmet's Village
 
-**Mehmet Apaydın** için, keşfedilebilir bir ortaçağ voxel köyü olarak tasarlanmış
- etkileşimli 3D portfolyo. Ziyaretçi WASD ile köyde gezer, her binada ve her
- köylüde Mehmet'in bir hikâyesini, projesini veya yeteneğini keşfeder.
+> **🇹🇷 Türkçe için [aşağı](#türkçe) kaydır** &nbsp;·&nbsp; **🇬🇧 [Scroll down for English](#english)**
 
-> *"Kod yazmıyorum — AI yönetiyorum."* — Bu köy de tam böyle inşa edildi.
-
-Three.js **r184** ile, ES module + import map (build adımı yok), statik dosya
-olarak her yere deploy edilebilir.
+<p align="center">
+  <strong>⚡ Built with GLM-5.2 · Three.js r184</strong><br>
+  <em>Bu köy entirely GLM-5.2 tarafından kodlandı · This village was built entirely with GLM-5.2</em>
+</p>
 
 ---
 
-## ▶️ Çalıştırma
+## Türkçe
 
-Tarayıcılar ES modülleri `file://` üzerinden yükleyemez — küçük bir HTTP sunucu
-gerekir. En kolay yol:
+**Mehmet Apaydın** için tasarlanmış, keşfedilebilir bir ortaçağ voxel köyü biçiminde
+3D portfolyo. Ziyaretçi WASD ile köyde gezer; her bina ve her köylü Mehmet'in bir
+projesini, yeteneğini veya hikâyesini anlatır.
+
+> *"Kod yazmıyorum — AI yönetiyorum."* Bu köy de tam böyle, **GLM-5.2** ile inşa edildi.
+
+**Stack:** Three.js **r184**, ES modules + import map (build adımı yok), saf statik
+dosyalar — her yere deploy edilebilir.
+
+### ▶️ Çalıştırma
+
+Tarayıcılar ES modüllerini `file://` üzerinden yükleyemez; küçük bir HTTP sunucu gerekir:
 
 ```bash
-cd /home/mehmet-x/3d
-python3 /home/mehmet-x/.claude/skills/threejs/scripts/serve.py --open index.html
-# veya:  python3 -m http.server 8000   →  http://localhost:8000
+python3 -m http.server 8000
+# → http://localhost:8000
 ```
 
-Sonra tarayıcıda **"⚔ Köye Gir"** butonuna tıkla → mouse kilitlenir, gezmeye başla.
+Tarayıcıda **"⚔ Köye Gir"** butonuna tıkla → mouse kilitlenir, gezmeye başla.
 
-### Kontroller
+**Kontroller**
+
 | Tuş | İşlev |
 |-----|-------|
 | `W A S D` | Yürü |
-| `Mouse` | Bak / döner |
+| `Mouse` | Bak / dön |
 | `Shift` | Koş |
 | `E` | Bina incele / NPC ile konuş |
-| `Esc` | Duraklat (menuya dön) |
+| `Esc` | Duraklat (menüye dön) |
 
-> **Not:** Pointer-lock tabanlı olduğu için masaüstü tarayıcı gerekir.
-> Mobil için dokunmatik kontroller eklenmesi gerekir (şu an yok).
+> Pointer-lock tabanlı olduğu için masaüstü tarayıcı gerekir.
 
----
+### 🗺️ Köyde Ne Var?
 
-## 🗺️ Köyde Ne Var?
+Her bina yazılım geliştirmenin bir yönü — Mehmet bir "Usta Yapıcı": mimariyi çizer, AI ajanlarını (Claude Code, Cursor, opencode) yönetir.
 
-Her bina ve her NPC, Mehmet'in bir yönünü yansıtır:
+| Bina | İçerik |
+|------|--------|
+| 🏰 **Usta Yapıcı'nın Konağı** | Genel bakış · felsefe · rakamlar |
+| 🪣 **Bilgelik Kuyusu** | Scroll+ — mobil okuma uygulaması |
+| 📜 **Yazma Evi** | Beceriler & teknoloji yığını |
+| 🏪 **Açık Pazar** | GitHub açık kaynak (242★ · 135 fork) |
+| 🍺 **Kervansaray** | AI ajan iş akışı (Claude/Cursor/opencode) |
+| 📦 **Ambar** | Altyapı & sunucu (Docker, Nginx, Hetzner...) |
+| 🧮 **Defterhane** | Etki & metrikler |
+| 🧺 **İşleme Evi** | Otomatik üretim hatları (Agentra, Fein) |
+| 🗼 **Gözcü Kulesi** | Siber güvenlik (Argus) |
+| 🔨 **Atölye** | Geliştirme aşamasındaki projeler |
+| ⛑️ **Zanaat Şapeli** | Açık kaynak felsefesi |
+| 🏛️ **Konak** | İletişim & işbirliği |
+| 🏠 **Köy Evleri** | Scroll+ · Sticraft · Lemma · FreeWeb |
 
-| Bina | Tema / İçerik |
-|------|----------------|
-| 🏰 **Usta Yapıcı'nın Konağı** | Kimlik, felsefe ("AI yönetiyorum"), rakamlar, iletişim |
-| 🪣 **Bilgelik Kuyusu** | Scroll+ mobil okuma uygulaması |
-| 📜 **Yazma Evi** | Eğitim (İSG), sertifikalar, tüm beceriler |
-| 🏪 **Açık Pazar / Çarşı** | GitHub açık kaynak (Claude Code Maestro 211★, Antigravity 132★...) |
-| 🍺 **Kervansaray / Han** | İK, işe alım, misafir ilişkileri (Sodexo, 3 yıl) |
-| 📦 **Ambar** | Lojistik, depo, envanter |
-| 🧮 **Defterhane** | Ön muhasebe, ileri Excel, e-ticaret |
-| 🧺 **Çamaşırhane** | Askerlik — 5.000 kişilik kışla, hijyen |
-| 🗼 **Gözcü Kulesi** | Argus güvenlik tarayıcısı + İSG |
-| 🔨 **Atölye** | Geliştirme aşamasındaki projeler (Agentra, Sticraft, Fein, Loop, Lexi) |
-| ⛑️ **Koruyucu Şapel** | İş Sağlığı ve Güvenliği |
-| 🏛️ **Konak** | Site/tesis yönetimi, referanslar |
-| 🏠 **Köy Evleri** | Scroll+/Bitig/Lemma/FreeWeb + köken bilgileri |
+13 NPC (Usta Yapıcı, Yazıcı, Tüccar, Hancı, Levazımcı, Muhasebeci, Otomasyoncu,
+Bekçi, Zanaatkar, Çığırtkan...) her biri bir facet'i kişiselleştirir. Ayrıca
+koyunlar, tavuklar, köpek, kuşlar, meşaleler, baca dumanı, bayraklar ve gradyan gökyüzü.
 
-13 NPC (Usta Yapıcı, Yazıcı, Tüccar, Hancı, Levazımcı, Muhasebeci, Çamaşırıcı,
-Bekçi, Zanaatkar, Çığırtkan...) her biri Mehmet'in bir facet'ini kişiselleştirir.
-Ayrıca: koyunlar, tavuklar, köpek, kuşlar, meşaleler, baca dumanı, bayraklar,
-gradyan gökyüzü ve güneş.
-
----
-
-## 🛠️ Yapı
+### 🛠️ Yapı
 
 ```
-index.html              — import map + DOM (intro/HUD/panel)
-css/style.css           — parşömen tema, ortaçağ arayüz
+index.html            — import map + DOM (intro/HUD/panel)
+css/style.css         — parşömen tema, ortaçağ arayüz
 js/
-  config.js             — VOXEL boyutu, renk paleti (Lambert), fizik, helper'lar
-  main.js               — bootstrap + oyun döngüsü (Timer)
+  config.js           — VOXEL boyutu, renk paleti, fizik, helper'lar
+  main.js             — bootstrap + oyun döngüsü (Timer)
   data/
-    mehmet.js           — TÜM CV verisi (projeler, deneyim, beceriler, eğitim...)
-    village.js          — köy manifesti (bina konumları + panel içerikleri + NPC diyalogları)
-  engine/
-    registry.js         — paylaşılan collider + etkileşim trigger listeleri
-    world.js            — zemin, gökyüzü, sis, ışıklar, palisat duvarlar, ağaçlar
-    player.js           — WASD + pointer-lock + çarpışma (çember-vs-AABB)
-    interaction.js      — E-tuşu: ekran merkezinden raycast → panel
-    ui.js               — HUD, prompt, bilgi panelleri, minimap
-  props/
-    buildings.js        — 13 voxel bina üreticisi + assembler (Box3 ile collider)
-    npcs.js             — voxel köylüler + dolanma yapay zekası + isim etiketi
-  effects/              — (paralel ajan ekibi)
-    sky.js              — gradyan gökyüzü kubbesi + güneş + bulutlar
-    atmosphere.js       — meşaleler, baca dumanı, bayraklar, sahne prop'ları
-    wildlife.js         — koyun, tavuk, köpek, kuşlar
+    mehmet.js         — TÜM içerik verisi (projeler, beceriler, tech, iletişim)
+    village.js        — köy manifesti (bina konumları + panel içerikleri + NPC diyalogları)
+    i18n.js           — TR/EN dil sistemi
+  engine/             — registry, world, player, interaction, ui
+  props/              — buildings (voxel üreticiler), npcs (köylüler)
+  effects/            — sky, atmosphere, wildlife
 ```
 
----
+### ✏️ İçerik Güncelleme
 
-## ✏️ İçerik Güncelleme
+Tek dosyayı düzenlemek yeterli — **`js/data/mehmet.js`** (projeler, açık kaynak,
+beceriler, tech, iletişim). Köy yerleşimi/diyalogları **`js/data/village.js`** içinde.
 
-CV değiştikçe tek dosyayı düzenlemek yeterli — **`js/data/mehmet.js`**.
-Projeler, açık kaynak listesi, deneyim, beceriler, sertifikalar, iletişim
-hepsi burada. Köyün yerleşimi/diyalogları **`js/data/village.js`** içinde.
+### 🚀 Deploy
 
-Yeni bir bina eklemek için `village.js` → `BUILDINGS` dizisine bir kayıt ekle
-(`type` mevcut üreticilerden biri: keep/well/scriptorium/market/tavern/warehouse/
-counting/washhouse/watchtower/workshop/shrine/townhall/house), `buildings.js`
-ise gerisini halleder.
-
-## 🚀 Deploy
-
-Statik dosyalar — build yok. GitHub Pages, Netlify, Cloudflare Pages veya
-Hetzner + Nginx'e olduğu gibi yükle. `index.html` kök dizinde olmalı.
+Statik dosyalar, build yok. `vercel.json` dahil — **Vercel**'e GitHub repo'sunu
+import ederek yayınla. Alternatif: GitHub Pages, Netlify, Cloudflare Pages.
 
 ---
 
-## 🔬 Doğrulama
+## English
 
-- `python3 .../scripts/lint_r184.py .` → kaldırılmış API denetimi (Clock,
-  PCFSoftShadowMap, useLegacyLights vb.) — temiz.
-- Headless Chrome render testi → 0 hata, WASD + E-etkileşim + çarpışma doğrulandı.
-- 590+ mesh, 29 etkileşimli nokta, 60fps hedefi (integre GPU dahil).
+An interactive 3D portfolio for **Mehmet Apaydın**, shaped as an explorable
+medieval voxel village. The visitor walks the village with WASD; every building
+and villager tells one of his projects, skills or stories.
+
+> *"I don't write code — I direct AI."* This village was built exactly that way, with **GLM-5.2**.
+
+**Stack:** Three.js **r184**, ES modules + import map (no build step), pure static
+files — deploy anywhere.
+
+### ▶️ Run
+
+Browsers can't load ES modules over `file://`; a tiny HTTP server is needed:
+
+```bash
+python3 -m http.server 8000
+# → http://localhost:8000
+```
+
+Click **"⚔ Enter the Village"** → the mouse locks and you start exploring.
+
+**Controls**
+
+| Key | Action |
+|-----|--------|
+| `W A S D` | Walk |
+| `Mouse` | Look / turn |
+| `Shift` | Run |
+| `E` | Inspect a building / talk to an NPC |
+| `Esc` | Pause (back to menu) |
+
+> Pointer-lock based, so a desktop browser is required.
+
+### 🗺️ What's in the Village?
+
+Every building is a facet of software development — Mehmet is a "Master Builder": he draws the architecture and directs AI agents (Claude Code, Cursor, opencode).
+
+| Building | Content |
+|----------|---------|
+| 🏰 **Master Builder's Keep** | Overview · philosophy · numbers |
+| 🪣 **Well of Knowledge** | Scroll+ — mobile reading app |
+| 📜 **The Scriptorium** | Skills & tech stack |
+| 🏪 **The Open Market** | GitHub open source (242★ · 135 forks) |
+| 🍺 **The Inn** | AI agent workflow (Claude/Cursor/opencode) |
+| 📦 **The Warehouse** | Infrastructure & servers (Docker, Nginx, Hetzner...) |
+| 🧮 **The Counting House** | Impact & metrics |
+| 🧺 **The Processing House** | Automated pipelines (Agentra, Fein) |
+| 🗼 **The Watchtower** | Cybersecurity (Argus) |
+| 🔨 **The Workshop** | Projects in development |
+| ⛑️ **The Craftsman's Chapel** | Open-source philosophy |
+| 🏛️ **The Town Hall** | Contact & collaboration |
+| 🏠 **Village Houses** | Scroll+ · Sticraft · Lemma · FreeWeb |
+
+13 NPCs (Master Builder, Scribe, Merchant, Innkeeper, Quartermaster, Bookkeeper,
+Automator, Watchman, Artisan, Town Crier...) each personify a facet. Plus sheep,
+chickens, a dog, birds, torches, chimney smoke, banners and a gradient sky.
+
+### 🛠️ Structure
+
+```
+index.html            — import map + DOM (intro/HUD/panel)
+css/style.css         — parchment theme, medieval UI
+js/
+  config.js           — VOXEL size, color palette, physics, helpers
+  main.js             — bootstrap + game loop (Timer)
+  data/
+    mehmet.js         — ALL content data (projects, skills, tech, contact)
+    village.js        — village manifest (building positions + panel content + NPC dialog)
+    i18n.js           — TR/EN language system
+  engine/             — registry, world, player, interaction, ui
+  props/              — buildings (voxel generators), npcs (villagers)
+  effects/            — sky, atmosphere, wildlife
+```
+
+### ✏️ Updating Content
+
+Edit a single file — **`js/data/mehmet.js`** (projects, open source, skills, tech,
+contact). Village layout/dialog lives in **`js/data/village.js`**.
+
+### 🚀 Deploy
+
+Static files, no build. `vercel.json` is included — import this GitHub repo into
+**Vercel** to publish. Alternatives: GitHub Pages, Netlify, Cloudflare Pages.
+
+---
+
+<sub>🏰 Built entirely with <b>GLM-5.2</b> · Three.js r184 · No frameworks, no bundler.</sub>
