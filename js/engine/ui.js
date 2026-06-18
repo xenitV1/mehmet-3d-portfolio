@@ -103,6 +103,16 @@ export function openPanel(id) {
   $('panel-body').innerHTML = html;
   $('panel').classList.add('show');
   panelOpen = true;
+  // Scroll-unroll reveal: restart the card-rise animation so every open
+  // feels like a page being laid down. Removing then re-adding the class
+  // on the next frame forces the animation to replay.
+  const card = $('panel').querySelector('.panel-card');
+  if (card) {
+    card.style.animation = 'none';
+    // Force reflow so the animation reset takes, then re-enable.
+    void card.offsetWidth;
+    card.style.animation = '';
+  }
   focus(null);
 }
 
@@ -199,24 +209,31 @@ export function drawMinimap(player, npcPositions) {
   const cz = (z) => H / 2 + z * scale;
 
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = 'rgba(40,32,20,0.55)';
+  // Vellum field — warm parchment-tinted dark, reads as a stained map.
+  ctx.fillStyle = 'rgba(34,22,9,0.6)';
   ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = '#caa45a'; ctx.lineWidth = 2;
+  // Village boundary — gold keyline.
+  ctx.strokeStyle = 'rgba(200,152,58,0.7)'; ctx.lineWidth = 1.5;
   ctx.strokeRect(cx(-62), cz(-62), 62 * 2 * scale, 62 * 2 * scale);
 
   for (const b of BUILDINGS) {
-    ctx.fillStyle = b.type === 'keep' ? '#e8b84b' : (b.id === focusId ? '#ffd98a' : '#9a7b46');
+    // Keep = bright gold, focused = gold-leaf, others = warm bronze.
+    ctx.fillStyle = b.type === 'keep'
+      ? '#e8b84b'
+      : (b.id === focusId ? '#f3d27a' : '#9a7b46');
     const r = b.type === 'keep' ? 4 : 2.5;
     ctx.beginPath(); ctx.arc(cx(b.pos[0]), cz(b.pos[1]), r, 0, Math.PI * 2); ctx.fill();
   }
+  // NPCs — soft sage dots (the living villagers).
   ctx.fillStyle = '#cfe0c0';
   for (const p of npcPositions) {
     ctx.beginPath(); ctx.arc(cx(p.x), cz(p.z), 1.6, 0, Math.PI * 2); ctx.fill();
   }
+  // Player — gold-leaf arrowhead.
   ctx.save();
   ctx.translate(cx(player.x), cz(player.z));
   ctx.rotate(-player.angle);
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#f3d27a';
   ctx.beginPath();
   ctx.moveTo(0, -5); ctx.lineTo(3.5, 4); ctx.lineTo(-3.5, 4); ctx.closePath();
   ctx.fill();

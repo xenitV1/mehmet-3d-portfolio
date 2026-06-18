@@ -38,27 +38,28 @@ export function createWorld(scene, opts = {}) {
   const HALF = VILLAGE.half;       // 62 — walls span -62..+62
   const WALK = VILLAGE.walkableHalf; // 58 — player clamped inside
 
-  // --- Sky + fog (warm late-afternoon medieval haze) -------------------------
-  // Slightly warmer than the neutral sky palette for golden-hour depth.
-  const skyColor = new THREE.Color(PALETTE.sky).lerp(new THREE.Color(0xf2d9a8), 0.28);
+  // --- Sky + fog (warm late-afternoon golden-hour medieval haze) -------------
+  // Push the base palette toward a richer amber for cinematic depth. The fog
+  // matches the background so the village fades seamlessly into warm haze.
+  const skyColor = new THREE.Color(PALETTE.sky).lerp(new THREE.Color(0xf0cf8e), 0.34);
   scene.background = skyColor;
-  // Warm haze, matching background for a seamless fade into the hills.
-  scene.fog = new THREE.FogExp2(skyColor.getHex(), 0.0098);
+  // Slightly denser warm haze gives the village atmosphere and depth.
+  scene.fog = new THREE.FogExp2(skyColor.getHex(), 0.0112);
 
   // --- Lighting --------------------------------------------------------------
-  // Sky/ground bounce — cheap warm-cool ambient gradient (intensity ~1).
-  const hemi = new THREE.HemisphereLight(skyColor.getHex(), PALETTE.grassA, 0.95);
+  // Sky/ground bounce — warm amber sky over green ground (cheap ambient).
+  const hemi = new THREE.HemisphereLight(skyColor.getHex(), PALETTE.grassA, 1.0);
   hemi.position.set(0, 50, 0);
   scene.add(hemi);
 
   // Soft warm ambient so shadowed sides never go fully black.
-  const ambient = new THREE.AmbientLight(0xffe6c2, 0.32);
+  const ambient = new THREE.AmbientLight(0xffd9a8, 0.34);
   scene.add(ambient);
 
-  // THE sun — warm late-afternoon, low angle for long dramatic shadows.
+  // THE sun — warm late-afternoon, low angle for long dramatic golden shadows.
   // (This is the single shadow-casting light; returned as `sun`.)
-  const sun = new THREE.DirectionalLight(0xffe2b0, 3.1);
-  sun.position.set(62, 58, 78);   // east-low, behind the south hills
+  const sun = new THREE.DirectionalLight(0xffd49a, 3.2);
+  sun.position.set(54, 50, 84);   // low golden-hour angle, behind the south hills
   sun.castShadow = true;
   sun.shadow.mapSize.set(shadowMapSize, shadowMapSize);
   sun.shadow.camera.near = 1;
@@ -74,7 +75,7 @@ export function createWorld(scene, opts = {}) {
   scene.add(sun.target);
 
   // Cool sky fill from the opposite side — lifts shadow faces, no shadows.
-  const fill = new THREE.DirectionalLight(0xbcd0e0, 0.38);
+  const fill = new THREE.DirectionalLight(0xc2c8d4, 0.40);
   fill.position.set(-50, 34, -40);
   scene.add(fill);
 

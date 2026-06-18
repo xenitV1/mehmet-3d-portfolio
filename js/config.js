@@ -37,45 +37,47 @@ export const INTERACT = {
 };
 
 // --- Color palette (medieval, slightly desaturated — only ONE saturated
-//     accent: GOLD #E8B84B, used for stars/accents). Lambert materials only. --
+//     accent: GOLD #E8B84B, used for stars/accents). Lambert materials only.
+//     Tuned for a warm golden-hour mood: richer earth tones, deeper timber,
+//     warmer terracotta, and a hazy amber sky that reads as late afternoon. --
 export const PALETTE = {
   // ground
-  grassA:    0x5f7d36,
-  grassB:    0x6f8c3e,
-  dirt:      0x6b4a2b,
-  path:      0xb09a72,
-  sand:      0xb39a63,
-  rock:      0x7d7569,
+  grassA:    0x5a7530,
+  grassB:    0x6a8438,
+  dirt:      0x6a4626,
+  path:      0xb2966a,
+  sand:      0xc3a86a,
+  rock:      0x7a7264,
   // masonry
-  stone:     0x8a8275,
-  stoneDark: 0x5c564b,
-  stoneLite: 0x9b9384,
+  stone:     0x847c6f,
+  stoneDark: 0x544e43,
+  stoneLite: 0x958d7e,
   // timber-frame (wattle & daub)
-  daub:      0xd8c6a0,
-  daubRed:   0xb46a4a,
-  timber:    0x4a321f,   // dark brown structural beams
-  wood:      0x6e4a2a,
-  woodLite:  0x8a623a,
-  plank:     0x7a542f,
+  daub:      0xe0cd9f,
+  daubRed:   0xb06448,
+  timber:    0x402a18,   // dark brown structural beams
+  wood:      0x684625,
+  woodLite:  0x845c34,
+  plank:     0x74502c,
   // roofs
-  thatch:    0xa07b38,
-  thatchDark:0x7e5f2a,
-  tile:      0x8a3b2e,   // terracotta
-  tileDark:  0x6e2c22,
-  shingle:   0x5a4127,
+  thatch:    0xa87a34,
+  thatchDark:0x845c28,
+  tile:      0x9a3a2a,   // terracotta
+  tileDark:  0x76291e,
+  shingle:   0x563d24,
   // water / special
-  water:     0x2f5d6b,
-  moss:      0x4a6b35,
+  water:     0x2c5a68,
+  moss:      0x466631,
   // accents
   gold:      0xe8b84b,   // the ONE saturated accent (stars, banners)
   fire:      0xff8c2b,
   ember:     0xffd27a,
   // organic
-  leaves:    0x3f6128,
-  leavesDark:0x33501f,
-  trunk:     0x4a3522,
-  sky:       0xbcd0d6,   // hazy medieval sky (matches fog)
-  fog:       0xbcd0d6,
+  leaves:    0x3b5a24,
+  leavesDark:0x2f4a1c,
+  trunk:     0x443020,
+  sky:       0xcab48a,   // warm hazy golden-hour sky (matches fog)
+  fog:       0xcab48a,
 };
 
 // --- Convenience: build a Lambert material (cheap, lit, casts/receives shadow)

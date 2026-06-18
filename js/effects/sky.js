@@ -30,12 +30,14 @@ export function create(scene) {
   const domeGeo = new THREE.SphereGeometry(domeRadius, 48, 24);
 
   // Palette stops (top -> bottom). Held as plain numbers; blended in shader.
-  const zenithColor  = new THREE.Color(0x8fa6b4); // soft cool blue-grey
-  const midSkyColor  = new THREE.Color(0xb8c4be); // hazy pale
-  const horizonColor = new THREE.Color(0xe2c896); // warm peachy glow
+  // A richer, moodier medieval golden-hour: warm amber horizon, dust-rose mid,
+  // muted teal-slate zenith — harmonizes with the warm world lighting.
+  const zenithColor  = new THREE.Color(0x7d97a4); // muted slate-teal
+  const midSkyColor  = new THREE.Color(0xc4b59a); // hazy dust-rose
+  const horizonColor = new THREE.Color(0xeccf90); // warm amber glow
   // A second, warmer tint pressed right at the very bottom for "atmospheric
   // thickness" near the ground (a subtle sun-warmed haze).
-  const groundHaze   = new THREE.Color(0xd9b27a);
+  const groundHaze   = new THREE.Color(0xe0b46a);
 
   const posAttr = domeGeo.attributes.position;
   const colorAttr = new THREE.Float32BufferAttribute(
